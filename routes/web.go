@@ -11,6 +11,7 @@ import (
 	adminclasses "app/handlers/admin/classes"
 	admindashboard "app/handlers/admin/dashboard"
 	admininvoices "app/handlers/admin/invoices"
+	adminlanding "app/handlers/admin/landing"
 	adminprograms "app/handlers/admin/programs"
 	adminregistrations "app/handlers/admin/registrations"
 	"app/handlers/dashboard"
@@ -65,6 +66,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			})
 			route.Post("/invoices/{invoice}/verify", admininvoices.Verify).Name("invoices.verify")
 			route.Post("/invoices/{invoice}/reject", admininvoices.Reject).Name("invoices.reject")
+
+			route.Get("/landing", adminlanding.Edit).Name("landing.edit")
+			route.Post("/landing", adminlanding.Update).Name("landing.update")
 		})
 	})
 

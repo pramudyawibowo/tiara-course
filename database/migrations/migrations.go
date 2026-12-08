@@ -10,4 +10,5 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000004_create_course_tables", Run: createCourseTables},
 	{Name: "0001_01_01_000005_add_online_meeting_to_course_classes_table", Run: addOnlineMeetingToCourseClassesTable},
 	{Name: "0001_01_01_000006_rename_duration_weeks_to_sessions_count", Run: renameDurationWeeksToSessionsCount},
+	{Name: "0001_01_01_000007_create_landing_contents_table", Run: createLandingContentsTable},
 }

@@ -19,8 +19,14 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	landing, err := models.CurrentLandingContent(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Welcome", inertia.Props{
 		"laravelVersion": laravel.Version,
 		"programs":       programs,
+		"landing":        landing,
 	})
 }

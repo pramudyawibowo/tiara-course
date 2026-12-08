@@ -1,7 +1,9 @@
 import { router, useForm } from '@inertiajs/react';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { NumericFormat } from 'react-number-format';
 import AppLayout from '../../../components/AppLayout';
+import ConfirmModal from '../../../components/ConfirmModal';
 import type { Program } from '../../../types/course';
 import { formatRupiah } from '../../../types/course';
 
@@ -16,6 +18,12 @@ interface ProgramsIndexProps {
 
 export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
     const [feeOverridden, setFeeOverridden] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState<{
+        url: string;
+        title: string;
+        description: string;
+    } | null>(null);
+    const [deleting, setDeleting] = useState(false);
 
     const programForm = useForm({
         name: '',
@@ -45,6 +53,18 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
             programName: program.name,
         })),
     );
+
+    function handleConfirmDelete() {
+        if (!deleteTarget) return;
+        router.delete(deleteTarget.url, {
+            preserveScroll: true,
+            onStart: () => setDeleting(true),
+            onFinish: () => {
+                setDeleting(false);
+                setDeleteTarget(null);
+            },
+        });
+    }
 
     function handleCreateProgram(e: React.FormEvent) {
         e.preventDefault();
@@ -316,9 +336,17 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
                                         <td className="px-4 py-3 text-right whitespace-nowrap">
                                             <button
                                                 type="button"
-                                                onClick={() => router.delete(`/admin/programs/${program.id}`)}
-                                                className="cursor-pointer rounded-lg border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/60"
+                                                onClick={() =>
+                                                    setDeleteTarget({
+                                                        url: `/admin/programs/${program.id}`,
+                                                        title: `Hapus program "${program.name}"?`,
+                                                        description:
+                                                            'Seluruh jadwal kelas di bawah program ini juga akan ikut terhapus dan tindakan ini tidak dapat dibatalkan.',
+                                                    })
+                                                }
+                                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/60"
                                             >
+                                                <Trash2 className="h-3.5 w-3.5" />
                                                 Hapus
                                             </button>
                                         </td>
@@ -392,9 +420,16 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
                                             <td className="px-4 py-3 text-right whitespace-nowrap">
                                                 <button
                                                     type="button"
-                                                    onClick={() => router.delete(`/admin/classes/${cls.id}`)}
-                                                    className="cursor-pointer rounded-lg border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/60"
+                                                    onClick={() =>
+                                                        setDeleteTarget({
+                                                            url: `/admin/classes/${cls.id}`,
+                                                            title: `Hapus kelas "${cls.name}"?`,
+                                                            description: `Jadwal kelas ${cls.programName} (${cls.schedule_days}) akan dihapus permanen beserta data penempatan murid di kelas ini.`,
+                                                        })
+                                                    }
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/60"
                                                 >
+                                                    <Trash2 className="h-3.5 w-3.5" />
                                                     Hapus
                                                 </button>
                                             </td>
@@ -406,6 +441,15 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
                     </div>
                 </section>
             </div>
+
+            <ConfirmModal
+                open={deleteTarget !== null}
+                title={deleteTarget?.title ?? ''}
+                description={deleteTarget?.description ?? ''}
+                processing={deleting}
+                onConfirm={handleConfirmDelete}
+                onCancel={() => setDeleteTarget(null)}
+            />
         </AppLayout>
     );
 }

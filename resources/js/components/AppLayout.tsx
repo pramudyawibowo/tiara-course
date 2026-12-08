@@ -11,6 +11,7 @@ import {
     LogOut,
     Menu,
     Receipt,
+    Sparkles,
     UserPlus,
     X,
 } from 'lucide-react';
@@ -76,6 +77,11 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
             href: '/admin/invoices',
             label: 'Pembayaran',
             icon: <Receipt className="h-4 w-4 shrink-0" />,
+        },
+        {
+            href: '/admin/landing',
+            label: 'Konten Landing',
+            icon: <Sparkles className="h-4 w-4 shrink-0" />,
         },
     ];
 

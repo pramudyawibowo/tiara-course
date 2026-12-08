@@ -11,7 +11,11 @@ function applyTheme(mode: ThemeMode) {
     document.documentElement.classList.toggle('dark', isDark);
 }
 
-export default function ThemeSwitcher() {
+interface ThemeSwitcherProps {
+    compact?: boolean;
+}
+
+export default function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
     const [theme, setTheme] = useState<ThemeMode>('system');
 
     useEffect(() => {
@@ -47,7 +51,9 @@ export default function ThemeSwitcher() {
         <div
             role="group"
             aria-label="Pilih tema tampilan"
-            className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-800/70"
+            className={`grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-800/70 ${
+                compact ? 'w-fit' : ''
+            }`}
         >
             {options.map(({ value, label, icon: Icon }) => {
                 const active = theme === value;
@@ -55,15 +61,19 @@ export default function ThemeSwitcher() {
                     <button
                         key={value}
                         type="button"
+                        title={label}
+                        aria-label={`Tema ${label}`}
                         onClick={() => handleSelect(value)}
-                        className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition ${
+                        className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg text-xs font-medium transition ${
+                            compact ? 'p-1.5' : 'px-2 py-1.5'
+                        } ${
                             active
                                 ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
                                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                         }`}
                     >
                         <Icon className="h-3.5 w-3.5" />
-                        <span>{label}</span>
+                        {!compact && <span>{label}</span>}
                     </button>
                 );
             })}

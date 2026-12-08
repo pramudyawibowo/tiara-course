@@ -181,6 +181,49 @@ func TestGuardianAndStudentCanUploadPaymentProofAndAdminCanVerify(t *testing.T) 
 	})
 }
 
+func TestAdminCanUpdateLandingContentAndVisitorsSeeIt(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Admin))
+	student := client.Create(factories.User)
+
+	client.ActingAs(&student).Get("/admin/landing").AssertForbidden()
+	client.ActingAs(&admin).Get("/admin/landing").AssertOK().AssertInertia("Admin/Landing/Index")
+
+	defaults := models.DefaultLandingContent()
+	client.ActingAs(&admin).
+		From("/admin/landing").
+		Post("/admin/landing", url.Values{
+			"hero_badge":         {defaults.HeroBadge},
+			"hero_title":         {"Judul Baru Tiara Course"},
+			"hero_subtitle":      {defaults.HeroSubtitle},
+			"hero_cta_primary":   {defaults.HeroCtaPrimary},
+			"hero_cta_secondary": {defaults.HeroCtaSecondary},
+			"hero_image_url":     {defaults.HeroImageURL},
+			"stat_1_value":       {defaults.Stat1Value},
+			"stat_1_label":       {defaults.Stat1Label},
+			"stat_2_value":       {defaults.Stat2Value},
+			"stat_2_label":       {defaults.Stat2Label},
+			"stat_3_value":       {defaults.Stat3Value},
+			"stat_3_label":       {defaults.Stat3Label},
+			"about_title":        {defaults.AboutTitle},
+			"about_description":  {defaults.AboutDescription},
+			"about_image_url":    {defaults.AboutImageURL},
+			"programs_title":     {defaults.ProgramsTitle},
+			"programs_subtitle":  {defaults.ProgramsSubtitle},
+			"cta_title":          {defaults.CtaTitle},
+			"cta_subtitle":       {defaults.CtaSubtitle},
+			"cta_button":         {defaults.CtaButton},
+			"contact_whatsapp":   {defaults.ContactWhatsapp},
+			"contact_email":      {defaults.ContactEmail},
+			"footer_tagline":     {defaults.FooterTagline},
+		}).
+		AssertRedirectBack()
+
+	client.AssertDatabaseHas("landing_contents", db.Values{
+		"hero_title": "Judul Baru Tiara Course",
+	})
+}
+
 func tinyPNG(t *testing.T) []byte {
 	t.Helper()
 	var buf bytes.Buffer

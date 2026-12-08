@@ -197,5 +197,10 @@ func database(ctx context.Context) error {
 		DueDate:        new(now.AddDate(0, 0, 7).Format("2006-01-02")),
 		Status:         models.InvoiceUnpaid,
 	}
-	return model.Create(ctx, &invoice)
+	if err := model.Create(ctx, &invoice); err != nil {
+		return err
+	}
+
+	landing := models.DefaultLandingContent()
+	return model.Create(ctx, &landing)
 }

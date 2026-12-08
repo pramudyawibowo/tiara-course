@@ -82,6 +82,33 @@ export interface Invoice {
     student?: User;
 }
 
+export interface LandingContent {
+    id?: number;
+    hero_badge: string;
+    hero_title: string;
+    hero_subtitle: string;
+    hero_cta_primary: string;
+    hero_cta_secondary: string;
+    hero_image_url: string;
+    stat_1_value: string;
+    stat_1_label: string;
+    stat_2_value: string;
+    stat_2_label: string;
+    stat_3_value: string;
+    stat_3_label: string;
+    about_title: string;
+    about_description: string;
+    about_image_url: string;
+    programs_title: string;
+    programs_subtitle: string;
+    cta_title: string;
+    cta_subtitle: string;
+    cta_button: string;
+    contact_whatsapp: string;
+    contact_email: string;
+    footer_tagline: string;
+}
+
 export interface SharedPageProps {
     [key: string]: unknown;
     name?: string;

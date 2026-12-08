@@ -1,5 +1,5 @@
-# Stage 1: Build frontend assets with Node.js
-FROM node:24-alpine AS frontend-builder
+# Stage 1: Build frontend assets natively on build host
+FROM --platform=$BUILDPLATFORM node:24-alpine AS frontend-builder
 
 WORKDIR /app
 
@@ -12,8 +12,11 @@ COPY public ./public
 
 RUN npm run build
 
-# Stage 2: Build Go application binary
-FROM golang:1.27-alpine AS backend-builder
+# Stage 2: Cross-compile Go application binary natively
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS backend-builder
+
+ARG TARGETOS
+ARG TARGETARCH
 
 WORKDIR /app
 
@@ -25,7 +28,7 @@ RUN go mod download
 COPY . .
 COPY --from=frontend-builder /app/public/build ./public/build
 
-RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/bin/app .
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -ldflags="-s -w" -o /app/bin/app .
 
 # Stage 3: Minimal production runtime
 FROM alpine:3.21

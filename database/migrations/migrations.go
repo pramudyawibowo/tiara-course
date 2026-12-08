@@ -1,0 +1,13 @@
+package migrations
+
+import "go.laravel.com/db"
+
+var All = []db.Migration{
+	{Name: "0001_01_01_000000_create_users_table", Run: createUsersTable},
+	{Name: "0001_01_01_000001_create_cache_table", Run: createCacheTable},
+	{Name: "0001_01_01_000002_create_jobs_table", Run: createJobsTable},
+	{Name: "0001_01_01_000003_add_role_and_guardian_to_users_table", Run: addRoleAndGuardianToUsersTable},
+	{Name: "0001_01_01_000004_create_course_tables", Run: createCourseTables},
+	{Name: "0001_01_01_000005_add_online_meeting_to_course_classes_table", Run: addOnlineMeetingToCourseClassesTable},
+	{Name: "0001_01_01_000006_rename_duration_weeks_to_sessions_count", Run: renameDurationWeeksToSessionsCount},
+}

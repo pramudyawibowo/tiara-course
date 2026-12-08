@@ -1,0 +1,103 @@
+export interface User {
+    id: number;
+    name: string;
+    email: string;
+    role: 'admin' | 'student' | 'guardian';
+    phone: string | null;
+    guardian_id: number | null;
+}
+
+export interface CourseClass {
+    id: number;
+    program_id: number;
+    name: string;
+    instructor_name: string;
+    schedule_days: string;
+    schedule_time: string;
+    meeting_platform: string;
+    meeting_link: string | null;
+    room: string;
+    capacity: number;
+    is_active: boolean;
+    program?: Program;
+}
+
+export interface Program {
+    id: number;
+    name: string;
+    slug: string;
+    level: string;
+    description: string;
+    fee: number;
+    sessions_count: number;
+    is_active: boolean;
+    course_classes?: CourseClass[];
+}
+
+export interface Registration {
+    id: number;
+    registration_code: string;
+    program_id: number;
+    course_class_id: number | null;
+    student_name: string;
+    student_email: string;
+    student_phone: string;
+    student_birth_date: string | null;
+    school_or_occupation: string | null;
+    english_level: string;
+    notes: string | null;
+    has_guardian: boolean;
+    guardian_name: string | null;
+    guardian_email: string | null;
+    guardian_phone: string | null;
+    status: 'pending' | 'approved' | 'rejected';
+    reviewed_at: string | null;
+    created_at: string;
+    program?: Program;
+    course_class?: CourseClass;
+}
+
+export interface Enrollment {
+    id: number;
+    student_id: number;
+    course_class_id: number;
+    status: 'active' | 'completed' | 'dropped';
+    enrolled_at: string;
+    course_class?: CourseClass;
+}
+
+export interface Invoice {
+    id: number;
+    invoice_number: string;
+    student_id: number;
+    title: string;
+    amount: number;
+    due_date: string | null;
+    status: 'unpaid' | 'pending_verification' | 'paid' | 'rejected';
+    payment_proof_path: string | null;
+    payment_proof_url?: string;
+    payment_notes: string | null;
+    paid_at: string | null;
+    verified_at: string | null;
+    student?: User;
+}
+
+export interface SharedPageProps {
+    [key: string]: unknown;
+    name?: string;
+    status?: string | null;
+    auth?: {
+        user: User | null;
+    };
+    flash?: {
+        toast?: string;
+    };
+}
+
+export function formatRupiah(amount: number): string {
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0,
+    }).format(amount);
+}

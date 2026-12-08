@@ -1,0 +1,11 @@
+/app
+/app.exe
+/laravel-cli-installer.ps1
+/node_modules
+/.vite
+/public/build
+/public/hot
+/bootstrap/ssr
+.env
+/storage/framework/air
+/storage/framework/air-queue

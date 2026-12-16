@@ -10,11 +10,13 @@ type Program struct {
 	Description   string    `json:"description"`
 	Fee           int64     `json:"fee"`
 	SessionsCount int64     `json:"sessions_count" db:",default"`
-	IsActive      bool      `json:"is_active" db:",default"`
+	IsActive      bool      `json:"is_active"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
 
-	CourseClasses []CourseClass `json:"course_classes,omitzero" model:"has_many"`
+	CourseClasses      []CourseClass  `json:"course_classes,omitzero" model:"has_many"`
+	Registrations      []Registration `json:"registrations,omitzero" model:"has_many"`
+	RegistrationsCount *int           `json:"registrations_count,omitzero" model:"count"`
 }
 
 type CourseClass struct {
@@ -28,9 +30,11 @@ type CourseClass struct {
 	MeetingLink     *string   `json:"meeting_link"`
 	Room            string    `json:"room"`
 	Capacity        int64     `json:"capacity" db:",default"`
-	IsActive        bool      `json:"is_active" db:",default"`
+	IsActive        bool      `json:"is_active"`
 	CreatedAt       time.Time `json:"created_at"`
 	UpdatedAt       time.Time `json:"updated_at"`
 
-	Program *Program `json:"program,omitzero" model:"belongs_to"`
+	Program          *Program     `json:"program,omitzero" model:"belongs_to"`
+	Enrollments      []Enrollment `json:"enrollments,omitzero" model:"has_many"`
+	EnrollmentsCount *int         `json:"enrollments_count,omitzero" model:"count"`
 }

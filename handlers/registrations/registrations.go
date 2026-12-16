@@ -1,6 +1,7 @@
 package registrations
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
@@ -8,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -22,7 +24,7 @@ type StoreRegistration struct {
 	ProgramID          int64   `json:"program_id"`
 	CourseClassID      *int64  `json:"course_class_id"`
 	StudentName        string  `json:"student_name"`
-	StudentEmail       string  `json:"student_email"`
+	StudentEmail       string  `json:"student_email" transform:"lowercase"`
 	StudentPhone       string  `json:"student_phone"`
 	StudentBirthDate   *string `json:"student_birth_date"`
 	SchoolOrOccupation *string `json:"school_or_occupation"`
@@ -30,24 +32,82 @@ type StoreRegistration struct {
 	Notes              *string `json:"notes"`
 	HasGuardian        bool    `json:"has_guardian"`
 	GuardianName       *string `json:"guardian_name"`
-	GuardianEmail      *string `json:"guardian_email"`
+	GuardianEmail      *string `json:"guardian_email" transform:"lowercase"`
 	GuardianPhone      *string `json:"guardian_phone"`
 }
 
 func (f *StoreRegistration) Rules() validation.Rules {
 	fields := []validation.FieldRules{
-		rule.Field(&f.ProgramID, rule.Required, model.Exists[models.Program]()),
-		rule.Field(&f.CourseClassID, model.Exists[models.CourseClass]()),
+		rule.Field(&f.ProgramID,
+			rule.Required,
+			rule.Func(func(ctx context.Context, field validation.Field) error {
+				exists, err := model.Query[models.Program]().
+					WhereEq("id", f.ProgramID).
+					WhereEq("is_active", true).
+					Exists(ctx)
+				if err != nil {
+					return err
+				}
+				if !exists {
+					return field.Fail("Program yang dipilih tidak tersedia atau sudah nonaktif.")
+				}
+				return nil
+			}),
+		),
+		rule.Field(&f.CourseClassID,
+			rule.Func(func(ctx context.Context, field validation.Field) error {
+				if f.CourseClassID == nil {
+					return nil
+				}
+				exists, err := model.Query[models.CourseClass]().
+					WhereEq("id", *f.CourseClassID).
+					WhereEq("program_id", f.ProgramID).
+					WhereEq("is_active", true).
+					Exists(ctx)
+				if err != nil {
+					return err
+				}
+				if !exists {
+					return field.Fail("Jadwal kelas yang dipilih tidak sesuai dengan program atau sudah nonaktif.")
+				}
+				return nil
+			}),
+		),
 		rule.Field(&f.StudentName, rule.Required, rule.Max(150)),
 		rule.Field(&f.StudentEmail, rule.Required, rule.Email, rule.Max(150)),
 		rule.Field(&f.StudentPhone, rule.Required, rule.Max(30)),
+		rule.Field(&f.StudentBirthDate,
+			rule.Max(20),
+			rule.Func(func(_ context.Context, field validation.Field) error {
+				raw := field.String()
+				if raw == "" {
+					return nil
+				}
+				if _, err := time.Parse(time.DateOnly, raw); err != nil {
+					return field.Fail("Format tanggal lahir harus YYYY-MM-DD.")
+				}
+				return nil
+			}),
+		),
+		rule.Field(&f.SchoolOrOccupation, rule.Max(150)),
 		rule.Field(&f.EnglishLevel, rule.Required, rule.In("Beginner", "Elementary", "Intermediate", "Advanced")),
+		rule.Field(&f.Notes, rule.Max(1000)),
 	}
 
 	if f.HasGuardian {
 		fields = append(fields,
 			rule.Field(&f.GuardianName, rule.Required, rule.Max(150)),
-			rule.Field(&f.GuardianEmail, rule.Required, rule.Email, rule.Max(150)),
+			rule.Field(&f.GuardianEmail,
+				rule.Required,
+				rule.Email,
+				rule.Max(150),
+				rule.Func(func(_ context.Context, field validation.Field) error {
+					if strings.EqualFold(field.String(), f.StudentEmail) {
+						return field.Fail("Email wali murid harus berbeda dari email murid.")
+					}
+					return nil
+				}),
+			),
 			rule.Field(&f.GuardianPhone, rule.Required, rule.Max(30)),
 		)
 	}
@@ -55,22 +115,53 @@ func (f *StoreRegistration) Rules() validation.Rules {
 	return validation.For(f, fields...)
 }
 
+type CreateQuery struct {
+	Program int64 `json:"program"`
+	Class   int64 `json:"class"`
+}
+
 type TrackQuery struct {
 	Code string `json:"code"`
 }
 
 func Create(r *web.Request) *web.Response {
+	query, _ := r.Query[CreateQuery]()
+
 	programs, err := model.Query[models.Program]().
-		Where("is_active", "=", true).
-		With("course_classes").
+		WhereEq("is_active", true).
+		WithQuery("course_classes", func(q *model.Builder[models.CourseClass]) *model.Builder[models.CourseClass] {
+			return q.WhereEq("is_active", true).OrderBy("id")
+		}).
 		OrderBy("id").
 		Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
+	var selectedProgramID int64
+	var selectedClassID int64
+
+	if query.Program > 0 {
+		for _, p := range programs {
+			if p.ID == query.Program {
+				selectedProgramID = p.ID
+				if query.Class > 0 {
+					for _, cls := range p.CourseClasses {
+						if cls.ID == query.Class {
+							selectedClassID = cls.ID
+							break
+						}
+					}
+				}
+				break
+			}
+		}
+	}
+
 	return inertia.Render("Registrations/Create", inertia.Props{
-		"programs": programs,
+		"programs":          programs,
+		"selectedProgramId": selectedProgramID,
+		"selectedClassId":   selectedClassID,
 	})
 }
 
@@ -80,7 +171,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	code, err := generateCode()
+	code, err := generateUniqueCode(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -122,10 +213,10 @@ func Status(r *web.Request) *web.Response {
 	}
 
 	var registration *models.Registration
-	code := strings.TrimSpace(query.Code)
+	code := strings.ToUpper(strings.TrimSpace(query.Code))
 	if code != "" {
 		found, err := model.Query[models.Registration]().
-			Where("registration_code", "=", code).
+			WhereEq("registration_code", code).
 			With("program", "course_class").
 			First(r)
 		var notFound *db.NotFoundError
@@ -143,10 +234,22 @@ func Status(r *web.Request) *web.Response {
 	})
 }
 
-func generateCode() (string, error) {
-	buf := make([]byte, 3)
-	if _, err := rand.Read(buf); err != nil {
-		return "", err
+func generateUniqueCode(ctx context.Context) (string, error) {
+	year := date.Now(ctx).Year()
+	for range 5 {
+		buf := make([]byte, 3)
+		if _, err := rand.Read(buf); err != nil {
+			return "", err
+		}
+		code := fmt.Sprintf("TC-%d-%s", year, strings.ToUpper(hex.EncodeToString(buf)))
+		exists, err := model.Query[models.Registration]().WhereEq("registration_code", code).Exists(ctx)
+		if err != nil {
+			return "", err
+		}
+		if !exists {
+			return code, nil
+		}
 	}
-	return fmt.Sprintf("TC-%d-%s", time.Now().Year(), strings.ToUpper(hex.EncodeToString(buf))), nil
+
+	return "", errors.New("failed to generate unique registration code")
 }

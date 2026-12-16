@@ -1,7 +1,9 @@
 package landing
 
 import (
+	"context"
 	"errors"
+	"strings"
 
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
@@ -38,18 +40,29 @@ type UpdateLandingForm struct {
 	CtaSubtitle      string      `json:"cta_subtitle"`
 	CtaButton        string      `json:"cta_button"`
 	ContactWhatsapp  string      `json:"contact_whatsapp"`
-	ContactEmail     string      `json:"contact_email"`
+	ContactEmail     string      `json:"contact_email" transform:"lowercase"`
 	FooterTagline    string      `json:"footer_tagline"`
 }
 
 func (f *UpdateLandingForm) Rules() validation.Rules {
+	safeImageURL := rule.Func(func(_ context.Context, field validation.Field) error {
+		raw := strings.TrimSpace(field.String())
+		if raw == "" {
+			return nil
+		}
+		if strings.HasPrefix(raw, "/") || strings.HasPrefix(raw, "https://") || strings.HasPrefix(raw, "http://") {
+			return nil
+		}
+		return field.Fail("URL gambar harus berupa path lokal (/images/...) atau alamat http(s)://.")
+	})
+
 	return validation.For(f,
 		rule.Field(&f.HeroBadge, rule.Required, rule.Max(150)),
 		rule.Field(&f.HeroTitle, rule.Required, rule.Max(200)),
 		rule.Field(&f.HeroSubtitle, rule.Required, rule.Max(1000)),
 		rule.Field(&f.HeroCtaPrimary, rule.Required, rule.Max(80)),
 		rule.Field(&f.HeroCtaSecondary, rule.Required, rule.Max(80)),
-		rule.Field(&f.HeroImageURL, rule.Required, rule.Max(500)),
+		rule.Field(&f.HeroImageURL, rule.Required, rule.Max(500), safeImageURL),
 		rule.Field(&f.HeroImage, rule.Image, rule.Max(4096)),
 		rule.Field(&f.Stat1Value, rule.Required, rule.Max(40)),
 		rule.Field(&f.Stat1Label, rule.Required, rule.Max(100)),
@@ -59,7 +72,7 @@ func (f *UpdateLandingForm) Rules() validation.Rules {
 		rule.Field(&f.Stat3Label, rule.Required, rule.Max(100)),
 		rule.Field(&f.AboutTitle, rule.Required, rule.Max(200)),
 		rule.Field(&f.AboutDescription, rule.Required, rule.Max(1200)),
-		rule.Field(&f.AboutImageURL, rule.Required, rule.Max(500)),
+		rule.Field(&f.AboutImageURL, rule.Required, rule.Max(500), safeImageURL),
 		rule.Field(&f.AboutImage, rule.Image, rule.Max(4096)),
 		rule.Field(&f.ProgramsTitle, rule.Required, rule.Max(200)),
 		rule.Field(&f.ProgramsSubtitle, rule.Required, rule.Max(500)),
@@ -79,7 +92,8 @@ func Edit(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Landing/Index", inertia.Props{
-		"landing": content,
+		"landing":  content,
+		"defaults": models.DefaultLandingContent(),
 	})
 }
 

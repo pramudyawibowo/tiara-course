@@ -5,6 +5,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	laravelmw "go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -27,12 +28,18 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Prefix("/register").Name("register.").Group(func(route *routing.Router) {
 		route.Get("/", registrations.Create).Name("create")
-		route.Post("/", registrations.Store).Name("store")
+		route.Post("/", registrations.Store).
+			Middleware(laravelmw.ThrottlePerMinute(20).WithBucket("register")).
+			Name("store")
 		route.Get("/status", registrations.Status).Name("status")
 	})
 
-	route.Get("/login", sessions.Create).Name("login")
-	route.Post("/login", sessions.Store).Name("login.store")
+	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+		route.Get("/login", sessions.Create).Name("login")
+		route.Post("/login", sessions.Store).
+			Middleware(laravelmw.ThrottlePerMinute(10).WithBucket("login")).
+			Name("login.store")
+	})
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy).Name("logout")

@@ -1,10 +1,13 @@
 package programs
 
 import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
 	"fmt"
 	"regexp"
 	"strings"
-	"time"
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -30,7 +33,7 @@ func (f *ProgramForm) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(150)),
 		rule.Field(&f.Level, rule.Required, rule.Max(100)),
-		rule.Field(&f.Description, rule.Required),
+		rule.Field(&f.Description, rule.Required, rule.Max(1000)),
 		rule.Field(&f.Fee, rule.Min(0)),
 		rule.Field(&f.SessionsCount, rule.Min(1), rule.Max(500)),
 	)
@@ -38,7 +41,14 @@ func (f *ProgramForm) Rules() validation.Rules {
 
 func Index(r *web.Request) *web.Response {
 	programs, err := model.Query[models.Program]().
-		With("course_classes").
+		WithCount("registrations").
+		WithQuery("course_classes", func(q *model.Builder[models.CourseClass]) *model.Builder[models.CourseClass] {
+			return q.
+				WithCountQuery("enrollments", func(eq *model.Builder[models.Enrollment]) *model.Builder[models.Enrollment] {
+					return eq.WhereEq("status", models.EnrollmentActive)
+				}).
+				OrderBy("id")
+		}).
 		OrderBy("id").
 		Get(r)
 	if err != nil {
@@ -56,9 +66,14 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	slug, err := generateUniqueSlug(r, form.Name)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	program := models.Program{
 		Name:          form.Name,
-		Slug:          makeSlug(form.Name),
+		Slug:          slug,
 		Level:         form.Level,
 		Description:   form.Description,
 		Fee:           form.Fee,
@@ -113,10 +128,29 @@ func Destroy(r *web.Request) *web.Response {
 	return web.Back()
 }
 
-func makeSlug(name string) string {
+func generateUniqueSlug(ctx context.Context, name string) (string, error) {
 	base := strings.Trim(nonAlnum.ReplaceAllString(strings.ToLower(name), "-"), "-")
 	if base == "" {
 		base = "program"
 	}
-	return fmt.Sprintf("%s-%d", base, time.Now().Unix()%10000)
+	if len(base) > 80 {
+		base = strings.TrimRight(base[:80], "-")
+	}
+
+	for range 5 {
+		buf := make([]byte, 3)
+		if _, err := rand.Read(buf); err != nil {
+			return "", err
+		}
+		candidate := fmt.Sprintf("%s-%s", base, hex.EncodeToString(buf))
+		exists, err := model.Query[models.Program]().WhereEq("slug", candidate).Exists(ctx)
+		if err != nil {
+			return "", err
+		}
+		if !exists {
+			return candidate, nil
+		}
+	}
+
+	return "", errors.New("failed to generate unique program slug")
 }

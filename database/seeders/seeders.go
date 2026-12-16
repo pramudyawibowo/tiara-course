@@ -2,9 +2,9 @@ package seeders
 
 import (
 	"context"
-	"time"
 
 	laravel "go.laravel.com"
+	"go.laravel.com/date"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
 
@@ -16,7 +16,7 @@ var All = []laravel.Seeder{
 }
 
 func database(ctx context.Context) error {
-	existingAdmin, err := model.Query[models.User]().Where("email", "=", "admin@tiaracourse.test").First(ctx)
+	existingAdmin, err := model.Query[models.User]().WhereEq("email", "admin@tiaracourse.test").First(ctx)
 	if err == nil && existingAdmin.ID > 0 {
 		return nil
 	}
@@ -26,7 +26,7 @@ func database(ctx context.Context) error {
 		return err
 	}
 
-	now := time.Now()
+	now := date.Now(ctx)
 	admin := models.User{
 		Name:            "Admin Tiara Course",
 		Email:           "admin@tiaracourse.test",

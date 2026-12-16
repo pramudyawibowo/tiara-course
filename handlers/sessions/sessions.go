@@ -9,7 +9,7 @@ import (
 )
 
 type LoginForm struct {
-	Email    string `json:"email"`
+	Email    string `json:"email" transform:"lowercase"`
 	Password string `json:"password"`
 	Remember bool   `json:"remember"`
 }
@@ -35,13 +35,15 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.Redirect("/dashboard")
+	return auth.RedirectIntendedRoute("dashboard")
 }
 
 func Destroy(r *web.Request) *web.Response {
 	if err := auth.Logout(r); err != nil {
 		return web.Fail(err)
 	}
+
+	inertia.ClearHistory(r)
 
 	return web.Redirect("/")
 }

@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
+	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -54,11 +55,35 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
-	return inertia.Props{
+	user := models.CurrentUser(r)
+	props := inertia.Props{
 		"name":   config.From(r).App.Name,
 		"status": r.Session().Get("status"),
 		"auth": map[string]any{
-			"user": models.CurrentUser(r),
+			"user": user,
 		},
-	}, nil
+	}
+
+	if user != nil && user.IsAdmin() {
+		pendingRegs, err := model.Query[models.Registration]().
+			WhereEq("status", models.RegistrationPending).
+			Count(r)
+		if err != nil {
+			return nil, err
+		}
+
+		pendingInvs, err := model.Query[models.Invoice]().
+			WhereEq("status", models.InvoicePendingVerification).
+			Count(r)
+		if err != nil {
+			return nil, err
+		}
+
+		props["adminCounts"] = map[string]int{
+			"pendingRegistrations": pendingRegs,
+			"pendingInvoices":      pendingInvs,
+		}
+	}
+
+	return props, nil
 }

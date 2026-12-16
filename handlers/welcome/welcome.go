@@ -11,8 +11,10 @@ import (
 
 func Show(r *web.Request) *web.Response {
 	programs, err := model.Query[models.Program]().
-		Where("is_active", "=", true).
-		With("course_classes").
+		WhereEq("is_active", true).
+		WithQuery("course_classes", func(q *model.Builder[models.CourseClass]) *model.Builder[models.CourseClass] {
+			return q.WhereEq("is_active", true).OrderBy("id")
+		}).
 		OrderBy("id").
 		Get(r)
 	if err != nil {

@@ -19,6 +19,7 @@ export interface CourseClass {
     room: string;
     capacity: number;
     is_active: boolean;
+    enrollments_count?: number;
     program?: Program;
 }
 
@@ -31,6 +32,7 @@ export interface Program {
     fee: number;
     sessions_count: number;
     is_active: boolean;
+    registrations_count?: number;
     course_classes?: CourseClass[];
 }
 
@@ -116,8 +118,13 @@ export interface SharedPageProps {
     auth?: {
         user: User | null;
     };
+    adminCounts?: {
+        pendingRegistrations: number;
+        pendingInvoices: number;
+    };
     flash?: {
         toast?: string;
+        error?: string;
     };
 }
 
@@ -127,4 +134,22 @@ export function formatRupiah(amount: number): string {
         currency: 'IDR',
         maximumFractionDigits: 0,
     }).format(amount);
+}
+
+export function formatDateID(value: string | null | undefined): string {
+    if (!value) return '—';
+    const parsed = new Date(value.length === 10 ? `${value}T00:00:00` : value);
+    if (Number.isNaN(parsed.getTime())) return value;
+    return new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    }).format(parsed);
+}
+
+export function buildWhatsappHref(phone: string): string {
+    const digits = phone.replace(/\D/g, '');
+    if (!digits) return '#';
+    const normalized = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
+    return `https://wa.me/${normalized}`;
 }

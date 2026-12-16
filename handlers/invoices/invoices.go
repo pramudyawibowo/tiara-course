@@ -1,9 +1,8 @@
 package invoices
 
 import (
-	"time"
-
 	"go.laravel.com/auth"
+	"go.laravel.com/date"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/storage"
@@ -32,13 +31,18 @@ func UploadProof(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	student, err := model.Query[models.User]().Where("id", "=", invoice.StudentID).First(r)
+	student, err := model.Query[models.User]().WhereEq("id", invoice.StudentID).First(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	if err := auth.Authorize(r, models.ManageInvoice(&invoice, &student)); err != nil {
 		return web.Fail(err)
+	}
+
+	if invoice.Status != models.InvoiceUnpaid && invoice.Status != models.InvoiceRejected {
+		inertia.Flash(r, "error", "Tagihan ini tidak dapat diunggah ulang karena sudah diverifikasi atau sedang menunggu verifikasi.")
+		return web.Back()
 	}
 
 	form, err := r.Validate[UploadProofForm]()
@@ -51,7 +55,7 @@ func UploadProof(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	now := time.Now()
+	now := date.Now(r)
 	invoice.PaymentProofPath = &path
 	invoice.PaymentNotes = form.Notes
 	invoice.Status = models.InvoicePendingVerification

@@ -1,10 +1,13 @@
 package registrations
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
@@ -18,13 +21,33 @@ import (
 
 const defaultNewUserPassword = "password"
 
+var (
+	errRegistrationAlreadyProcessed = errors.New("registration already processed")
+	errAdminEmailConflict           = errors.New("email belongs to an admin account")
+)
+
 type ApproveForm struct {
 	CourseClassID int64 `json:"course_class_id"`
 }
 
 func (f *ApproveForm) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.CourseClassID, rule.Required, model.Exists[models.CourseClass]()),
+		rule.Field(&f.CourseClassID,
+			rule.Required,
+			rule.Func(func(ctx context.Context, field validation.Field) error {
+				exists, err := model.Query[models.CourseClass]().
+					WhereEq("id", f.CourseClassID).
+					WhereEq("is_active", true).
+					Exists(ctx)
+				if err != nil {
+					return err
+				}
+				if !exists {
+					return field.Fail("Jadwal kelas yang dipilih tidak tersedia atau sudah nonaktif.")
+				}
+				return nil
+			}),
+		),
 	)
 }
 
@@ -38,8 +61,11 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	classes, err := model.Query[models.CourseClass]().
-		Where("is_active", "=", true).
+		WhereEq("is_active", true).
 		With("program").
+		WithCountQuery("enrollments", func(q *model.Builder[models.Enrollment]) *model.Builder[models.Enrollment] {
+			return q.WhereEq("status", models.EnrollmentActive)
+		}).
 		OrderBy("id").
 		Get(r)
 	if err != nil {
@@ -47,20 +73,16 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Registrations/Index", inertia.Props{
-		"registrations": registrations,
-		"classes":       classes,
+		"registrations":   registrations,
+		"classes":         classes,
+		"defaultPassword": defaultNewUserPassword,
 	})
 }
 
 func Approve(r *web.Request) *web.Response {
-	reg, err := model.FromRoute[models.Registration](r, "registration")
+	routeReg, err := model.FromRoute[models.Registration](r, "registration")
 	if err != nil {
 		return web.Fail(err)
-	}
-
-	if reg.Status == models.RegistrationApproved {
-		inertia.Flash(r, "toast", "Pendaftaran ini sudah disetujui sebelumnya.")
-		return web.Back()
 	}
 
 	form, err := r.Validate[ApproveForm]()
@@ -68,94 +90,169 @@ func Approve(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	program, err := model.Query[models.Program]().Where("id", "=", reg.ProgramID).First(r)
-	if err != nil {
-		return web.Fail(err)
-	}
+	var (
+		approvedCode  string
+		studentEmail  string
+		invoiceNumber string
+	)
 
-	now := time.Now()
-	var guardianID *int64
-
-	if reg.HasGuardian && reg.GuardianEmail != nil && *reg.GuardianEmail != "" {
-		guardianName := reg.StudentName + " (Wali)"
-		if reg.GuardianName != nil && *reg.GuardianName != "" {
-			guardianName = *reg.GuardianName
-		}
-
-		guardianUser, err := findOrCreateUser(r, guardianName, *reg.GuardianEmail, models.RoleGuardian, reg.GuardianPhone, nil)
+	err = db.Transaction(r, func(ctx context.Context) error {
+		reg, err := model.Query[models.Registration]().
+			WhereEq("id", routeReg.ID).
+			LockForUpdate().
+			First(ctx)
 		if err != nil {
-			return web.Fail(err)
+			return err
 		}
-		guardianID = &guardianUser.ID
-	}
 
-	studentUser, err := findOrCreateUser(r, reg.StudentName, reg.StudentEmail, models.RoleStudent, &reg.StudentPhone, guardianID)
+		if reg.Status != models.RegistrationPending {
+			return errRegistrationAlreadyProcessed
+		}
+
+		program, err := model.Query[models.Program]().WhereEq("id", reg.ProgramID).First(ctx)
+		if err != nil {
+			return err
+		}
+
+		now := date.Now(ctx)
+		var guardianID *int64
+
+		studentEmailNormalized := strings.ToLower(strings.TrimSpace(reg.StudentEmail))
+
+		if reg.HasGuardian && reg.GuardianEmail != nil && strings.TrimSpace(*reg.GuardianEmail) != "" {
+			guardianEmailNormalized := strings.ToLower(strings.TrimSpace(*reg.GuardianEmail))
+			if guardianEmailNormalized != studentEmailNormalized {
+				guardianName := reg.StudentName + " (Wali)"
+				if reg.GuardianName != nil && *reg.GuardianName != "" {
+					guardianName = *reg.GuardianName
+				}
+
+				guardianUser, err := findOrCreateUser(ctx, guardianName, guardianEmailNormalized, models.RoleGuardian, reg.GuardianPhone, nil)
+				if err != nil {
+					return err
+				}
+				guardianID = &guardianUser.ID
+			}
+		}
+
+		studentUser, err := findOrCreateUser(ctx, reg.StudentName, studentEmailNormalized, models.RoleStudent, &reg.StudentPhone, guardianID)
+		if err != nil {
+			return err
+		}
+
+		enrollment := models.Enrollment{
+			StudentID:      studentUser.ID,
+			CourseClassID:  form.CourseClassID,
+			RegistrationID: &reg.ID,
+			Status:         models.EnrollmentActive,
+			EnrolledAt:     now,
+		}
+		if err := model.Create(ctx, &enrollment); err != nil {
+			return err
+		}
+
+		invNumber, err := generateInvoiceNumber(ctx, now, reg.ID)
+		if err != nil {
+			return err
+		}
+
+		invoice := models.Invoice{
+			InvoiceNumber:  invNumber,
+			StudentID:      studentUser.ID,
+			RegistrationID: &reg.ID,
+			Title:          fmt.Sprintf("Biaya Paket (%dx Pertemuan) – %s", program.SessionsCount, program.Name),
+			Amount:         program.Fee,
+			DueDate:        new(now.AddDate(0, 0, 7).Format("2006-01-02")),
+			Status:         models.InvoiceUnpaid,
+		}
+		if err := model.Create(ctx, &invoice); err != nil {
+			return err
+		}
+
+		reg.CourseClassID = &form.CourseClassID
+		reg.StudentUserID = &studentUser.ID
+		reg.GuardianUserID = guardianID
+		reg.Status = models.RegistrationApproved
+		reg.ReviewedAt = &now
+
+		if err := model.Save(ctx, &reg); err != nil {
+			return err
+		}
+
+		approvedCode = reg.RegistrationCode
+		studentEmail = studentUser.Email
+		invoiceNumber = invoice.InvoiceNumber
+		return nil
+	})
+	if errors.Is(err, errRegistrationAlreadyProcessed) {
+		inertia.Flash(r, "error", "Pendaftaran ini sudah diproses sebelumnya dan tidak dapat disetujui ulang.")
+		return web.Back()
+	}
+	if errors.Is(err, errAdminEmailConflict) {
+		inertia.Flash(r, "error", "Email pendaftar atau wali terdaftar sebagai akun Admin. Gunakan email lain.")
+		return web.Back()
+	}
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	enrollment := models.Enrollment{
-		StudentID:      studentUser.ID,
-		CourseClassID:  form.CourseClassID,
-		RegistrationID: &reg.ID,
-		Status:         models.EnrollmentActive,
-		EnrolledAt:     now,
-	}
-	if err := model.Create(r, &enrollment); err != nil {
-		return web.Fail(err)
-	}
-
-	invoice := models.Invoice{
-		InvoiceNumber:  fmt.Sprintf("INV-%d-%04d", now.Year(), reg.ID),
-		StudentID:      studentUser.ID,
-		RegistrationID: &reg.ID,
-		Title:          fmt.Sprintf("Biaya Paket (%dx Pertemuan) – %s", program.SessionsCount, program.Name),
-		Amount:         program.Fee,
-		DueDate:        new(now.AddDate(0, 0, 7).Format("2006-01-02")),
-		Status:         models.InvoiceUnpaid,
-	}
-	if err := model.Create(r, &invoice); err != nil {
-		return web.Fail(err)
-	}
-
-	reg.CourseClassID = &form.CourseClassID
-	reg.StudentUserID = &studentUser.ID
-	reg.GuardianUserID = guardianID
-	reg.Status = models.RegistrationApproved
-	reg.ReviewedAt = &now
-
-	if err := model.Save(r, &reg); err != nil {
-		return web.Fail(err)
-	}
-
-	inertia.Flash(r, "toast", fmt.Sprintf("Pendaftaran %s disetujui! Akun murid (%s) & tagihan %s telah dibuat (password awal: %s).", reg.RegistrationCode, studentUser.Email, invoice.InvoiceNumber, defaultNewUserPassword))
+	inertia.Flash(r, "toast", fmt.Sprintf("Pendaftaran %s disetujui! Akun murid (%s) & tagihan %s telah dibuat (password awal: %s).", approvedCode, studentEmail, invoiceNumber, defaultNewUserPassword))
 	return web.Back()
 }
 
 func Reject(r *web.Request) *web.Response {
-	reg, err := model.FromRoute[models.Registration](r, "registration")
+	routeReg, err := model.FromRoute[models.Registration](r, "registration")
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	now := time.Now()
-	reg.Status = models.RegistrationRejected
-	reg.ReviewedAt = &now
+	var rejectedCode string
 
-	if err := model.Save(r, &reg); err != nil {
+	err = db.Transaction(r, func(ctx context.Context) error {
+		reg, err := model.Query[models.Registration]().
+			WhereEq("id", routeReg.ID).
+			LockForUpdate().
+			First(ctx)
+		if err != nil {
+			return err
+		}
+
+		if reg.Status != models.RegistrationPending {
+			return errRegistrationAlreadyProcessed
+		}
+
+		now := date.Now(ctx)
+		reg.Status = models.RegistrationRejected
+		reg.ReviewedAt = &now
+
+		if err := model.Save(ctx, &reg); err != nil {
+			return err
+		}
+
+		rejectedCode = reg.RegistrationCode
+		return nil
+	})
+	if errors.Is(err, errRegistrationAlreadyProcessed) {
+		inertia.Flash(r, "error", "Pendaftaran ini sudah diproses sebelumnya dan tidak dapat ditolak.")
+		return web.Back()
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", fmt.Sprintf("Pendaftaran %s ditolak.", reg.RegistrationCode))
+	inertia.Flash(r, "toast", fmt.Sprintf("Pendaftaran %s ditolak.", rejectedCode))
 	return web.Back()
 }
 
-func findOrCreateUser(r *web.Request, name, email, role string, phone *string, guardianID *int64) (models.User, error) {
-	existing, err := model.Query[models.User]().Where("email", "=", email).First(r)
+func findOrCreateUser(ctx context.Context, name, email, role string, phone *string, guardianID *int64) (models.User, error) {
+	existing, err := model.Query[models.User]().WhereEq("email", email).First(ctx)
 	if err == nil {
-		if guardianID != nil && existing.GuardianID == nil {
+		if existing.IsAdmin() {
+			return models.User{}, errAdminEmailConflict
+		}
+		if guardianID != nil && existing.IsStudent() && existing.GuardianID == nil && existing.ID != *guardianID {
 			existing.GuardianID = guardianID
-			if err := model.Save(r, &existing); err != nil {
+			if err := model.Save(ctx, &existing); err != nil {
 				return models.User{}, err
 			}
 		}
@@ -166,12 +263,12 @@ func findOrCreateUser(r *web.Request, name, email, role string, phone *string, g
 		return models.User{}, err
 	}
 
-	pw, err := hash.Make(r, defaultNewUserPassword)
+	pw, err := hash.Make(ctx, defaultNewUserPassword)
 	if err != nil {
 		return models.User{}, err
 	}
 
-	now := time.Now()
+	now := date.Now(ctx)
 	user := models.User{
 		Name:            name,
 		Email:           email,
@@ -181,9 +278,33 @@ func findOrCreateUser(r *web.Request, name, email, role string, phone *string, g
 		EmailVerifiedAt: &now,
 		Password:        pw,
 	}
-	if err := model.Create(r, &user); err != nil {
+	if err := model.Create(ctx, &user); err != nil {
 		return models.User{}, err
 	}
 
 	return user, nil
+}
+
+func generateInvoiceNumber(ctx context.Context, now time.Time, regID int64) (string, error) {
+	base := fmt.Sprintf("INV-%d-%04d", now.Year(), regID)
+	exists, err := model.Query[models.Invoice]().WhereEq("invoice_number", base).Exists(ctx)
+	if err != nil {
+		return "", err
+	}
+	if !exists {
+		return base, nil
+	}
+
+	for suffix := 2; suffix <= 99; suffix++ {
+		candidate := fmt.Sprintf("%s-%d", base, suffix)
+		exists, err := model.Query[models.Invoice]().WhereEq("invoice_number", candidate).Exists(ctx)
+		if err != nil {
+			return "", err
+		}
+		if !exists {
+			return candidate, nil
+		}
+	}
+
+	return "", errors.New("failed to generate unique invoice number")
 }

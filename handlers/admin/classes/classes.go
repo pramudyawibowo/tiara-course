@@ -1,6 +1,9 @@
 package classes
 
 import (
+	"context"
+	"net/url"
+
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -31,7 +34,21 @@ func (f *ClassForm) Rules() validation.Rules {
 		rule.Field(&f.ScheduleDays, rule.Required, rule.Max(100)),
 		rule.Field(&f.ScheduleTime, rule.Required, rule.Max(100)),
 		rule.Field(&f.MeetingPlatform, rule.Required, rule.In("Zoom Meeting", "Google Meet", "Lainnya")),
-		rule.Field(&f.MeetingLink, rule.URL, rule.Max(500)),
+		rule.Field(&f.MeetingLink,
+			rule.URL,
+			rule.Max(500),
+			rule.Func(func(_ context.Context, field validation.Field) error {
+				raw := field.String()
+				if raw == "" {
+					return nil
+				}
+				parsed, err := url.Parse(raw)
+				if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+					return field.Fail("Link meeting harus diawali dengan http:// atau https://.")
+				}
+				return nil
+			}),
+		),
 		rule.Field(&f.Room, rule.Max(100)),
 		rule.Field(&f.Capacity, rule.Min(1), rule.Max(100)),
 	)

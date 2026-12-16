@@ -1,100 +1,160 @@
-import { Form } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
+import { Eye, EyeOff, KeyRound } from 'lucide-react';
+import { useState } from 'react';
 import AppLayout from '../../components/AppLayout';
 
+const demoAccounts = [
+    { role: 'Admin', email: 'admin@tiaracourse.test' },
+    { role: 'Murid', email: 'murid@tiaracourse.test' },
+    { role: 'Wali Murid', email: 'wali@tiaracourse.test' },
+];
+
 export default function Login() {
+    const [showPassword, setShowPassword] = useState(false);
+
+    const form = useForm({
+        email: '',
+        password: '',
+        remember: false,
+    });
+
+    function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
+        form.post('/login');
+    }
+
+    function fillDemo(email: string) {
+        form.setData((prev) => ({
+            ...prev,
+            email,
+            password: 'password',
+        }));
+    }
+
     return (
-        <AppLayout title="Masuk">
+        <AppLayout title="Masuk Portal">
             <div className="mx-auto max-w-md">
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Masuk ke Portal</h1>
-                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                        Gunakan akun Admin, Murid, atau Wali Murid yang sudah terdaftar.
+                <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8 dark:border-stone-800 dark:bg-surface-dark">
+                    <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
+                        Akses Akun
+                    </span>
+                    <h1 className="mt-1.5 font-serif text-3xl tracking-tight text-ink dark:text-white">
+                        Masuk ke Portal
+                    </h1>
+                    <p className="mt-1.5 text-sm text-stone-600 dark:text-stone-400">
+                        Gunakan akun Admin, Murid, atau Wali Murid yang telah terdaftar.
                     </p>
 
-                    <Form action="/login" method="post" className="mt-6 space-y-4">
-                        {({ errors, processing }) => (
-                            <>
-                                <div>
-                                    <label
-                                        htmlFor="email"
-                                        className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-                                    >
-                                        Email
-                                    </label>
-                                    <input
-                                        id="email"
-                                        name="email"
-                                        type="email"
-                                        required
-                                        autoComplete="email"
-                                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                                        placeholder="nama@email.com"
-                                    />
-                                    {errors.email && (
-                                        <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.email}</p>
-                                    )}
-                                </div>
+                    <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                        <div>
+                            <label
+                                htmlFor="email"
+                                className="block text-xs font-semibold text-stone-700 dark:text-stone-300"
+                            >
+                                Email
+                            </label>
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                required
+                                autoComplete="email"
+                                value={form.data.email}
+                                onChange={(e) => form.setData('email', e.target.value)}
+                                className="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-stone-400 focus:border-forest-600 focus:ring-2 focus:ring-forest-600/15 focus:outline-none dark:border-stone-700 dark:bg-ink-dark dark:text-stone-100 dark:focus:border-forest-400"
+                                placeholder="nama@email.com"
+                            />
+                            {form.errors.email && (
+                                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{form.errors.email}</p>
+                            )}
+                        </div>
 
-                                <div>
-                                    <label
-                                        htmlFor="password"
-                                        className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-                                    >
-                                        Password
-                                    </label>
-                                    <input
-                                        id="password"
-                                        name="password"
-                                        type="password"
-                                        required
-                                        autoComplete="current-password"
-                                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                                    />
-                                    {errors.password && (
-                                        <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
-                                            {errors.password}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                                    <input
-                                        type="checkbox"
-                                        name="remember"
-                                        value="true"
-                                        className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800"
-                                    />
-                                    Ingat saya
-                                </label>
-
+                        <div>
+                            <label
+                                htmlFor="password"
+                                className="block text-xs font-semibold text-stone-700 dark:text-stone-300"
+                            >
+                                Password
+                            </label>
+                            <div className="relative mt-1.5">
+                                <input
+                                    id="password"
+                                    name="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    required
+                                    autoComplete="current-password"
+                                    value={form.data.password}
+                                    onChange={(e) => form.setData('password', e.target.value)}
+                                    className="w-full rounded-xl border border-stone-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-ink focus:border-forest-600 focus:ring-2 focus:ring-forest-600/15 focus:outline-none dark:border-stone-700 dark:bg-ink-dark dark:text-stone-100 dark:focus:border-forest-400"
+                                />
                                 <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="w-full cursor-pointer rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                                    type="button"
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                    aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                                    className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
                                 >
-                                    {processing ? 'Memproses...' : 'Masuk'}
+                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                 </button>
-                            </>
-                        )}
-                    </Form>
+                            </div>
+                            {form.errors.password && (
+                                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{form.errors.password}</p>
+                            )}
+                        </div>
 
-                    <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
-                        <p className="font-semibold text-slate-800 dark:text-slate-200">Akun Demo (Seeder):</p>
-                        <ul className="mt-1.5 space-y-1">
-                            <li>
-                                <span className="font-medium">Admin:</span> admin@tiaracourse.test
-                            </li>
-                            <li>
-                                <span className="font-medium">Murid:</span> murid@tiaracourse.test
-                            </li>
-                            <li>
-                                <span className="font-medium">Wali Murid:</span> wali@tiaracourse.test
-                            </li>
-                            <li>
-                                <span className="font-medium">Password:</span> password
-                            </li>
-                        </ul>
+                        <label className="flex cursor-pointer items-center gap-2 text-sm text-stone-600 dark:text-stone-400">
+                            <input
+                                type="checkbox"
+                                name="remember"
+                                checked={form.data.remember}
+                                onChange={(e) => form.setData('remember', e.target.checked)}
+                                className="h-4 w-4 rounded border-stone-300 accent-forest-700"
+                            />
+                            Ingat saya di perangkat ini
+                        </label>
+
+                        <button
+                            type="submit"
+                            disabled={form.processing}
+                            className="w-full cursor-pointer rounded-xl bg-forest-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-800 disabled:opacity-50 dark:bg-forest-600 dark:hover:bg-forest-500"
+                        >
+                            {form.processing ? 'Memproses...' : 'Masuk'}
+                        </button>
+                    </form>
+
+                    <div className="mt-6 rounded-xl border border-stone-200 bg-paper p-4 text-xs text-stone-600 dark:border-stone-800 dark:bg-ink-dark dark:text-stone-400">
+                        <div className="flex items-center gap-1.5 font-semibold text-ink dark:text-stone-200">
+                            <KeyRound className="h-3.5 w-3.5 text-forest-700 dark:text-forest-400" />
+                            Akun Demo Cepat (Password: <span className="font-mono">password</span>)
+                        </div>
+                        <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
+                            Klik salah satu peran di bawah untuk mengisi form otomatis:
+                        </p>
+                        <div className="mt-2.5 grid gap-1.5">
+                            {demoAccounts.map((acc) => (
+                                <button
+                                    key={acc.email}
+                                    type="button"
+                                    onClick={() => fillDemo(acc.email)}
+                                    className="flex cursor-pointer items-center justify-between rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-left transition hover:border-forest-600/50 hover:bg-forest-50/40 dark:border-stone-700 dark:bg-surface-dark dark:hover:border-forest-500/50"
+                                >
+                                    <span className="font-semibold text-ink dark:text-stone-200">{acc.role}</span>
+                                    <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                                        {acc.email}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
+
+                    <p className="mt-5 text-center text-xs text-stone-500 dark:text-stone-400">
+                        Belum punya akun?{' '}
+                        <Link
+                            href="/register"
+                            className="font-semibold text-forest-700 hover:underline dark:text-forest-300"
+                        >
+                            Daftar les terlebih dahulu
+                        </Link>
+                    </p>
                 </div>
             </div>
         </AppLayout>

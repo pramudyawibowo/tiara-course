@@ -127,7 +127,7 @@ export default function AdminInvoices({ invoices }: AdminInvoicesProps) {
                     <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
                         Admin Tools &bull; Keuangan
                     </span>
-                    <h1 className="mt-1 font-serif text-3xl tracking-tight text-ink dark:text-white">
+                    <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl dark:text-white">
                         Tagihan &amp; Verifikasi Pembayaran
                     </h1>
                     <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
@@ -165,7 +165,7 @@ export default function AdminInvoices({ invoices }: AdminInvoicesProps) {
                         <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
                             Menunggu Verifikasi ({summary.pendingCount})
                         </div>
-                        <div className="mt-2 font-serif text-2xl tabular-nums text-sky-700 dark:text-sky-300">
+                        <div className="mt-2 text-2xl font-bold tracking-tight tabular-nums text-sky-700 dark:text-sky-300">
                             {formatRupiah(summary.pendingAmount)}
                         </div>
                     </div>
@@ -173,7 +173,7 @@ export default function AdminInvoices({ invoices }: AdminInvoicesProps) {
                         <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
                             Tagihan Belum Dibayar
                         </div>
-                        <div className="mt-2 font-serif text-2xl tabular-nums text-amber-700 dark:text-amber-300">
+                        <div className="mt-2 text-2xl font-bold tracking-tight tabular-nums text-amber-700 dark:text-amber-300">
                             {summary.unpaidCount} tagihan
                         </div>
                     </div>
@@ -181,7 +181,7 @@ export default function AdminInvoices({ invoices }: AdminInvoicesProps) {
                         <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
                             Total Terverifikasi Lunas ({summary.paidCount})
                         </div>
-                        <div className="mt-2 font-serif text-2xl tabular-nums text-forest-700 dark:text-forest-300">
+                        <div className="mt-2 text-2xl font-bold tracking-tight tabular-nums text-forest-700 dark:text-forest-300">
                             {formatRupiah(summary.paidAmount)}
                         </div>
                     </div>

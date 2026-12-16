@@ -72,7 +72,7 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                             <GraduationCap className="h-5 w-5" />
                         </span>
                         <div>
-                            <div className="font-serif text-lg leading-none tracking-tight text-ink dark:text-white">
+                            <div className="text-sm font-bold leading-none tracking-tight text-ink dark:text-white">
                                 Tiara Course
                             </div>
                             <div className="mt-0.5 text-[11px] font-medium tracking-wide text-stone-500 dark:text-stone-400">
@@ -141,7 +141,7 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                                 {landing.hero_badge}
                             </p>
 
-                            <h1 className="mt-5 font-serif text-4xl leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[3.4rem] dark:text-white">
+                            <h1 className="mt-5 text-3xl font-bold leading-[1.12] tracking-tight text-ink sm:text-5xl dark:text-white">
                                 {landing.hero_title}
                             </h1>
 
@@ -168,7 +168,7 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                             <div className="mt-10 grid grid-cols-3 gap-6 border-t border-stone-200 pt-7 dark:border-stone-800">
                                 {stats.map((item) => (
                                     <div key={item.id}>
-                                        <div className="font-serif text-2xl leading-none tabular-nums text-ink sm:text-3xl dark:text-white">
+                                        <div className="text-2xl font-bold leading-none tracking-tight tabular-nums text-ink sm:text-3xl dark:text-white">
                                             {item.value}
                                         </div>
                                         <div className="mt-1.5 text-xs leading-snug text-stone-500 dark:text-stone-400">
@@ -220,7 +220,7 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                             <span className="text-xs font-semibold uppercase tracking-widest text-terracotta-600 dark:text-terracotta-200">
                                 Metode Belajar
                             </span>
-                            <h2 className="mt-2 font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl dark:text-white">
+                            <h2 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl dark:text-white">
                                 {landing.about_title}
                             </h2>
                             <p className="mt-4 text-sm leading-relaxed text-stone-600 sm:text-base dark:text-stone-300">
@@ -252,7 +252,7 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                             <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
                                 Program &amp; Biaya
                             </span>
-                            <h2 className="mt-2 font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl dark:text-white">
+                            <h2 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl dark:text-white">
                                 {landing.programs_title}
                             </h2>
                             <p className="mt-2 text-sm text-stone-600 sm:text-base dark:text-stone-400">
@@ -309,7 +309,7 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                                             <div className="text-xs tabular-nums text-stone-500 dark:text-stone-400">
                                                 {formatRupiah(perSession)} / pertemuan
                                             </div>
-                                            <div className="mt-0.5 font-serif text-2xl tabular-nums text-ink dark:text-white">
+                                            <div className="mt-0.5 text-xl font-bold tracking-tight tabular-nums text-ink dark:text-white">
                                                 {formatRupiah(program.fee)}
                                             </div>
                                             <Link
@@ -334,7 +334,7 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                             <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
                                 Jadwal Live
                             </span>
-                            <h2 className="mt-2 font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl dark:text-white">
+                            <h2 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl dark:text-white">
                                 Jadwal Kelas Online Tersedia
                             </h2>
                             <p className="mt-1.5 text-sm text-stone-600 dark:text-stone-400">
@@ -418,7 +418,7 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                             <span className="text-xs font-semibold uppercase tracking-widest text-terracotta-600 dark:text-terracotta-200">
                                 Alur Pendaftaran
                             </span>
-                            <h2 className="mt-2 font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl dark:text-white">
+                            <h2 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl dark:text-white">
                                 Tiga Langkah Mulai Belajar
                             </h2>
                         </div>
@@ -426,7 +426,7 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                         <div className="mt-10 grid gap-8 md:grid-cols-3">
                             {steps.map((step) => (
                                 <div key={step.num} className="border-t-2 border-stone-200 pt-5 dark:border-stone-800">
-                                    <span className="font-serif text-3xl tabular-nums text-forest-700 dark:text-forest-400">
+                                    <span className="text-2xl font-bold tracking-tight tabular-nums text-forest-700 dark:text-forest-400">
                                         {step.num}
                                     </span>
                                     <h3 className="mt-3 text-base font-bold text-ink dark:text-white">{step.title}</h3>
@@ -443,7 +443,9 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                 <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
                     <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-forest-800 bg-forest-800 px-6 py-10 text-white sm:flex-row sm:items-center sm:px-12 dark:border-forest-900 dark:bg-forest-900">
                         <div className="max-w-xl">
-                            <h2 className="font-serif text-3xl leading-tight sm:text-4xl">{landing.cta_title}</h2>
+                            <h2 className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
+                                {landing.cta_title}
+                            </h2>
                             <p className="mt-2.5 text-sm leading-relaxed text-forest-100/90 sm:text-base">
                                 {landing.cta_subtitle}
                             </p>
@@ -466,7 +468,9 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest-700 text-white dark:bg-forest-600">
                                 <GraduationCap className="h-4 w-4" />
                             </span>
-                            <span className="font-serif text-lg text-ink dark:text-white">Tiara Course</span>
+                            <span className="text-sm font-bold tracking-tight text-ink dark:text-white">
+                                Tiara Course
+                            </span>
                         </div>
                         <p className="mt-3 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
                             {landing.footer_tagline}

@@ -46,7 +46,7 @@ export default function RegistrationStatus({ code, registration }: StatusProps) 
                     <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
                         Pelacakan Pendaftaran
                     </span>
-                    <h1 className="mt-1.5 font-serif text-3xl tracking-tight text-ink dark:text-white">
+                    <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl dark:text-white">
                         Cek Status Pendaftaran
                     </h1>
                     <p className="mt-1.5 text-sm text-stone-600 dark:text-stone-400">

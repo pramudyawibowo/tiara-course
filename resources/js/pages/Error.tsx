@@ -38,7 +38,7 @@ export default function Error({ error }: Props) {
         <div className="flex min-h-screen items-center justify-center bg-paper px-6 text-ink dark:bg-ink-dark dark:text-stone-100">
             <Head title={`${error.status} — Tiara Course`} />
             <main className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-xs dark:border-stone-800 dark:bg-surface-dark">
-                <div className="font-serif text-5xl tabular-nums text-forest-700 dark:text-forest-400">
+                <div className="text-5xl font-bold tracking-tight tabular-nums text-forest-700 dark:text-forest-400">
                     {error.status}
                 </div>
                 <h1 className="mt-3 text-lg font-bold text-ink dark:text-white">{hint?.title ?? error.message}</h1>

@@ -138,7 +138,9 @@ export default function CreateRegistration({
         return (
             <AppLayout title="Formulir Pendaftaran">
                 <div className="mx-auto max-w-xl rounded-2xl border border-stone-200 bg-white p-8 text-center dark:border-stone-800 dark:bg-surface-dark">
-                    <h1 className="font-serif text-2xl text-ink dark:text-white">Pendaftaran Belum Dibuka</h1>
+                    <h1 className="text-xl font-bold tracking-tight text-ink dark:text-white">
+                        Pendaftaran Belum Dibuka
+                    </h1>
                     <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">
                         Saat ini belum ada program kursus aktif yang tersedia untuk pendaftaran online.
                     </p>
@@ -166,7 +168,7 @@ export default function CreateRegistration({
                             <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
                                 Pendaftaran Murid Baru
                             </span>
-                            <h1 className="mt-1.5 font-serif text-3xl tracking-tight text-ink dark:text-white">
+                            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl dark:text-white">
                                 Formulir Pendaftaran Les
                             </h1>
                             <p className="mt-1.5 text-sm text-stone-600 dark:text-stone-400">
@@ -536,7 +538,7 @@ export default function CreateRegistration({
                                 )}
                                 <div className="flex items-baseline justify-between gap-2 border-t border-stone-100 pt-3 dark:border-stone-800">
                                     <dt className="font-semibold text-ink dark:text-stone-200">Total Biaya Paket</dt>
-                                    <dd className="font-serif text-2xl tabular-nums text-forest-700 dark:text-forest-300">
+                                    <dd className="text-xl font-bold tracking-tight tabular-nums text-forest-700 dark:text-forest-300">
                                         {formatRupiah(selectedProgram.fee)}
                                     </dd>
                                 </div>

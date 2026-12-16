@@ -38,7 +38,7 @@ export default function Login() {
                     <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
                         Akses Akun
                     </span>
-                    <h1 className="mt-1.5 font-serif text-3xl tracking-tight text-ink dark:text-white">
+                    <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink dark:text-white">
                         Masuk ke Portal
                     </h1>
                     <p className="mt-1.5 text-sm text-stone-600 dark:text-stone-400">

@@ -102,7 +102,7 @@ export default function AdminDashboard({ stats, pendingRegistrations, pendingInv
                         <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
                             Panel Pengelola
                         </span>
-                        <h1 className="mt-1 font-serif text-3xl tracking-tight text-ink dark:text-white">
+                        <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl dark:text-white">
                             Ringkasan Operasional
                         </h1>
                         <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
@@ -176,7 +176,7 @@ export default function AdminDashboard({ stats, pendingRegistrations, pendingInv
                                         }`}
                                     />
                                 </div>
-                                <div className="mt-3 font-serif text-4xl leading-none tabular-nums text-ink dark:text-white">
+                                <div className="mt-3 text-3xl font-bold leading-none tracking-tight tabular-nums text-ink dark:text-white">
                                     {card.value}
                                 </div>
                                 <div className="mt-2 text-xs text-stone-500 dark:text-stone-400">{card.note}</div>
@@ -199,7 +199,7 @@ export default function AdminDashboard({ stats, pendingRegistrations, pendingInv
                                 >
                                     <div>
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="font-serif text-xl tabular-nums text-forest-700 dark:text-forest-400">
+                                            <span className="text-base font-bold tracking-tight tabular-nums text-forest-700 dark:text-forest-400">
                                                 {item.step}
                                             </span>
                                             {typeof item.badge === 'number' && item.badge > 0 ? (

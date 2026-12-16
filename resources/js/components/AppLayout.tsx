@@ -160,7 +160,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                             <GraduationCap className="h-5 w-5" />
                         </span>
                         <div>
-                            <div className="font-serif text-lg leading-none tracking-tight text-ink dark:text-white">
+                            <div className="text-sm font-bold leading-none tracking-tight text-ink dark:text-white">
                                 Tiara Course
                             </div>
                             <div className="mt-0.5 text-[11px] font-medium tracking-wide text-stone-500 dark:text-stone-400">
@@ -269,7 +269,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                     <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest-700 text-white dark:bg-forest-600">
                         <GraduationCap className="h-4 w-4" />
                     </span>
-                    <span className="font-serif text-lg leading-none">Tiara Course</span>
+                    <span className="text-sm font-bold leading-none tracking-tight">Tiara Course</span>
                 </Link>
                 <button
                     type="button"

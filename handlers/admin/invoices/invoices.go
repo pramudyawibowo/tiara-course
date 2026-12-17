@@ -15,6 +15,7 @@ import (
 	"go.laravel.com/mail"
 	"go.laravel.com/model"
 	"go.laravel.com/storage"
+	"go.laravel.com/urls"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -225,6 +226,23 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	dueText := "Segera"
+	if invoice.DueDate != nil && *invoice.DueDate != "" {
+		dueText = *invoice.DueDate
+	}
+	portalURL := urls.To(r, "/dashboard")
+	waMsg := fmt.Sprintf(
+		"*Tiara Course — Tagihan Baru*\n\n"+
+			"Tagihan baru telah diterbitkan:\n"+
+			"• No. Tagihan: *%s*\n"+
+			"• Keterangan: %s\n"+
+			"• Nominal: *%s*\n"+
+			"• Jatuh Tempo: %s\n\n"+
+			"Silakan lakukan pembayaran dan unggah bukti transfer melalui portal:\n%s",
+		invoice.InvoiceNumber, invoice.Title, jobs.FormatIDR(invoice.Amount), dueText, portalURL,
+	)
+	jobs.QueueStudentWhatsApp(r, invoice.StudentID, "invoice_created", waMsg, waMsg)
+
 	inertia.Flash(r, "toast", "Tagihan "+invoice.InvoiceNumber+" berhasil diterbitkan.")
 	return web.Back()
 }
@@ -295,7 +313,7 @@ func Verify(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	notifyPaymentStatus(r, studentID, invNumber, invTitle, invAmount, true)
+	notifyPaymentStatus(r, studentID, invNumber, invTitle, invAmount, sessionsAdded, true)
 
 	if sessionsAdded > 0 {
 		inertia.Flash(r, "toast", fmt.Sprintf("Pembayaran %s diverifikasi (Lunas) & +%d sesi ditambahkan ke kuota murid.", invNumber, sessionsAdded))
@@ -352,23 +370,24 @@ func Reject(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	notifyPaymentStatus(r, studentID, invNumber, invTitle, invAmount, false)
+	notifyPaymentStatus(r, studentID, invNumber, invTitle, invAmount, 0, false)
 
 	inertia.Flash(r, "toast", "Bukti pembayaran "+invNumber+" ditolak. Murid/wali dapat mengunggah ulang bukti baru.")
 	return web.Back()
 }
 
-func notifyPaymentStatus(r *web.Request, studentID int64, invNumber, title string, amount int64, approved bool) {
+func notifyPaymentStatus(r *web.Request, studentID int64, invNumber, title string, amount, sessionsAdded int64, approved bool) {
 	student, err := model.Query[models.User]().WhereEq("id", studentID).First(r)
 	if err != nil {
 		return
 	}
 
+	amountFmt := jobs.FormatIDR(amount)
 	msg := mails.PaymentStatusMail{
 		RecipientName:   student.Name,
 		InvoiceNumber:   invNumber,
 		InvoiceTitle:    title,
-		AmountFormatted: jobs.FormatIDR(amount),
+		AmountFormatted: amountFmt,
 		Approved:        approved,
 	}
 	_ = mail.To(student.MailAddress()).Queue(r, msg)
@@ -381,6 +400,33 @@ func notifyPaymentStatus(r *web.Request, studentID int64, invNumber, title strin
 			_ = mail.To(guardian.MailAddress()).Queue(r, guardianMsg)
 		}
 	}
+
+	portalURL := urls.To(r, "/dashboard")
+	if approved {
+		extra := ""
+		if sessionsAdded > 0 {
+			extra = fmt.Sprintf("\n• Tambahan Kuota: *+%d sesi* sudah aktif", sessionsAdded)
+		}
+		waMsg := fmt.Sprintf(
+			"*Tiara Course — Pembayaran Lunas*\n\n"+
+				"Terima kasih! Pembayaran untuk *%s* telah diverifikasi Admin.\n\n"+
+				"• No. Tagihan: *%s*\n"+
+				"• Keterangan: %s\n"+
+				"• Nominal: *%s*%s\n\n"+
+				"Kuitansi digital dapat diunduh melalui portal:\n%s",
+			student.Name, invNumber, title, amountFmt, extra, portalURL,
+		)
+		jobs.QueueStudentWhatsApp(r, studentID, "invoice_verified", waMsg, waMsg)
+		return
+	}
+
+	waMsg := fmt.Sprintf(
+		"*Tiara Course — Bukti Pembayaran Ditolak*\n\n"+
+			"Mohon maaf, bukti pembayaran untuk *%s* (*%s* — %s) belum dapat diverifikasi.\n"+
+			"Silakan periksa kembali dan unggah ulang bukti transfer yang jelas di portal:\n%s",
+		student.Name, invNumber, amountFmt, portalURL,
+	)
+	jobs.QueueStudentWhatsApp(r, studentID, "invoice_rejected", waMsg, waMsg)
 }
 
 func generateManualInvoiceNumber(ctx context.Context, now time.Time) (string, error) {

@@ -175,7 +175,7 @@ func database(ctx context.Context) error {
 		CourseClassID:      &classes[0].ID,
 		StudentName:        student.Name,
 		StudentEmail:       student.Email,
-		StudentPhone:       "081300000003",
+		StudentPhone:       new("081300000003"),
 		StudentBirthDate:   new("2015-05-14"),
 		SchoolOrOccupation: new("SDN 01 Menteng"),
 		EnglishLevel:       "Beginner",

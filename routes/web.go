@@ -21,6 +21,8 @@ import (
 	adminregistrations "app/handlers/admin/registrations"
 	admintestimonials "app/handlers/admin/testimonials"
 	adminusers "app/handlers/admin/users"
+	adminwhatsapp "app/handlers/admin/whatsapp"
+	adminwhatsapptests "app/handlers/admin/whatsapptests"
 	"app/handlers/dashboard"
 	"app/handlers/guide"
 	"app/handlers/invoices"
@@ -156,6 +158,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 			route.Get("/landing", adminlanding.Edit).Name("landing.edit")
 			route.Post("/landing", adminlanding.Update).Name("landing.update")
+
+			route.Get("/whatsapp", adminwhatsapp.Index).WithHead(head.Head{Title: "Bot WhatsApp (GOWA)"}).Name("whatsapp.index")
+			route.Post("/whatsapp/test", adminwhatsapptests.Store).Name("whatsapp.test")
 
 			route.Resource("testimonials", routing.Resource{
 				Store:   admintestimonials.Store,

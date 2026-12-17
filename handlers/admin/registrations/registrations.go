@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/mail"
 	"go.laravel.com/model"
+	"go.laravel.com/urls"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -20,6 +21,7 @@ import (
 	"app/jobs"
 	"app/mails"
 	"app/models"
+	"app/whatsapp"
 )
 
 const defaultNewUserPassword = "password"
@@ -95,6 +97,7 @@ func Approve(r *web.Request) *web.Response {
 
 	var (
 		approvedCode  string
+		studentID     int64
 		studentName   string
 		studentEmail  string
 		guardianEmail string
@@ -151,7 +154,7 @@ func Approve(r *web.Request) *web.Response {
 			}
 		}
 
-		studentUser, err := findOrCreateUser(ctx, reg.StudentName, studentEmailNormalized, models.RoleStudent, &reg.StudentPhone, guardianID)
+		studentUser, err := findOrCreateUser(ctx, reg.StudentName, studentEmailNormalized, models.RoleStudent, reg.StudentPhone, guardianID)
 		if err != nil {
 			return err
 		}
@@ -199,6 +202,7 @@ func Approve(r *web.Request) *web.Response {
 		}
 
 		approvedCode = reg.RegistrationCode
+		studentID = studentUser.ID
 		studentName = studentUser.Name
 		studentEmail = studentUser.Email
 		programName = program.Name
@@ -249,6 +253,35 @@ func Approve(r *web.Request) *web.Response {
 		})
 	}
 
+	loginURL := urls.To(r, "/login")
+	amountStr := jobs.FormatIDR(invoiceAmount)
+	studentWA := fmt.Sprintf(
+		"*Tiara Course — Pendaftaran Disetujui*\n\n"+
+			"Selamat %s! Pendaftaran *%s* telah disetujui dan akun portal Anda sudah aktif.\n\n"+
+			"• Program: %s\n"+
+			"• Kelas: %s (%s)\n"+
+			"• Email Login: %s\n"+
+			"• Password Awal: %s\n"+
+			"• Tagihan: %s (%s, jatuh tempo %s)\n\n"+
+			"Masuk ke Portal: %s\n"+
+			"Ketik *menu* untuk bantuan cepat lewat bot WhatsApp.",
+		studentName, approvedCode, programName, className, classSchedule, studentEmail, defaultNewUserPassword, invoiceNumber, amountStr, invoiceDue, loginURL,
+	)
+	guardianWA := fmt.Sprintf(
+		"*Tiara Course — Pendaftaran Murid Disetujui*\n\n"+
+			"Halo Wali dari *%s*, pendaftaran *%s* telah disetujui dan akun portal sudah aktif.\n\n"+
+			"• Program: %s\n"+
+			"• Kelas: %s (%s)\n"+
+			"• Email Login Wali: %s\n"+
+			"• Email Login Murid: %s\n"+
+			"• Password Awal: %s\n"+
+			"• Tagihan: %s (%s, jatuh tempo %s)\n\n"+
+			"Masuk ke Portal: %s\n"+
+			"Ketik *jadwal* atau *tagihan* kapan saja untuk memantau lewat WhatsApp.",
+		studentName, approvedCode, programName, className, classSchedule, guardianEmail, studentEmail, defaultNewUserPassword, invoiceNumber, amountStr, invoiceDue, loginURL,
+	)
+	jobs.QueueStudentWhatsApp(r, studentID, "registration_approved", studentWA, guardianWA)
+
 	inertia.Flash(r, "toast", fmt.Sprintf("Pendaftaran %s disetujui! Akun murid (%s) & tagihan %s telah dibuat (password awal: %s).", approvedCode, studentEmail, invoiceNumber, defaultNewUserPassword))
 	return web.Back()
 }
@@ -259,7 +292,7 @@ func Reject(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	var rejectedCode string
+	var rejected models.Registration
 
 	err = db.Transaction(r, func(ctx context.Context) error {
 		reg, err := model.Query[models.Registration]().
@@ -282,7 +315,7 @@ func Reject(r *web.Request) *web.Response {
 			return err
 		}
 
-		rejectedCode = reg.RegistrationCode
+		rejected = reg
 		return nil
 	})
 	if errors.Is(err, errRegistrationAlreadyProcessed) {
@@ -293,7 +326,31 @@ func Reject(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", fmt.Sprintf("Pendaftaran %s ditolak.", rejectedCode))
+	rejectMsg := fmt.Sprintf(
+		"*Tiara Course — Informasi Pendaftaran*\n\n"+
+			"Halo %s,\n"+
+			"Mohon maaf, pendaftaran dengan kode *%s* saat ini belum dapat kami setujui. "+
+			"Silakan hubungi Admin Tiara Course untuk informasi jadwal kelas lain atau ajukan pendaftaran ulang.",
+		rejected.StudentName, rejected.RegistrationCode,
+	)
+	var sentPhone string
+	if rejected.StudentPhone != nil {
+		if normalized, ok := whatsapp.NormalizePhone(*rejected.StudentPhone); ok {
+			sentPhone = normalized
+			_ = jobs.QueueWhatsApp(r, normalized, rejected.StudentName, "registration_rejected", rejectMsg, "")
+		}
+	}
+	if rejected.HasGuardian && rejected.GuardianPhone != nil {
+		if gPhone, ok := whatsapp.NormalizePhone(*rejected.GuardianPhone); ok && gPhone != sentPhone {
+			gName := "Wali dari " + rejected.StudentName
+			if rejected.GuardianName != nil && strings.TrimSpace(*rejected.GuardianName) != "" {
+				gName = strings.TrimSpace(*rejected.GuardianName)
+			}
+			_ = jobs.QueueWhatsApp(r, gPhone, gName, "registration_rejected", rejectMsg, "")
+		}
+	}
+
+	inertia.Flash(r, "toast", fmt.Sprintf("Pendaftaran %s ditolak.", rejected.RegistrationCode))
 	return web.Back()
 }
 

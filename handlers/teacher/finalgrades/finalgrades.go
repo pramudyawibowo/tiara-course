@@ -1,6 +1,7 @@
 package finalgrades
 
 import (
+	"fmt"
 	"strings"
 
 	"go.laravel.com/auth"
@@ -11,6 +12,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/jobs"
 	"app/models"
 )
 
@@ -66,6 +68,20 @@ func Update(r *web.Request) *web.Response {
 	if err := model.Save(r, &enrollment); err != nil {
 		return web.Fail(err)
 	}
+
+	notesLine := ""
+	if enrollment.FinalNotes != nil && strings.TrimSpace(*enrollment.FinalNotes) != "" {
+		notesLine = "\n• Catatan Guru: " + strings.TrimSpace(*enrollment.FinalNotes)
+	}
+	waMsg := fmt.Sprintf(
+		"*Tiara Course — Nilai Akhir Paket*\n\n"+
+			"Nilai akhir untuk kelas *%s* telah diterbitkan:\n\n"+
+			"• Skor Akhir: *%d/100*\n"+
+			"• Predikat: *%s*%s\n\n"+
+			"Balas *nilai* untuk ringkasan nilai atau buka Portal Tiara Course.",
+		class.Name, score, grade, notesLine,
+	)
+	jobs.QueueStudentWhatsApp(r, enrollment.StudentID, "final_grade_published", waMsg, waMsg)
 
 	inertia.Flash(r, "toast", "Nilai akhir paket belajar siswa berhasil disimpan.")
 	return web.Back()

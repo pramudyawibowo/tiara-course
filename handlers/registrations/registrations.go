@@ -20,7 +20,9 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/jobs"
 	"app/models"
+	"app/whatsapp"
 )
 
 type StoreRegistration struct {
@@ -28,7 +30,7 @@ type StoreRegistration struct {
 	CourseClassID      *int64  `json:"course_class_id"`
 	StudentName        string  `json:"student_name"`
 	StudentEmail       string  `json:"student_email" transform:"lowercase"`
-	StudentPhone       string  `json:"student_phone"`
+	StudentPhone       *string `json:"student_phone"`
 	StudentBirthDate   *string `json:"student_birth_date"`
 	SchoolOrOccupation *string `json:"school_or_occupation"`
 	EnglishLevel       string  `json:"english_level"`
@@ -41,6 +43,19 @@ type StoreRegistration struct {
 }
 
 func (f *StoreRegistration) Rules() validation.Rules {
+	studentPhoneRules := []validation.Rule{
+		rule.Max(30),
+		rule.Func(func(_ context.Context, field validation.Field) error {
+			if raw := strings.TrimSpace(field.String()); raw != "" && !whatsapp.IsValidPhone(raw) {
+				return field.Fail("Format nomor WhatsApp murid tidak valid (contoh: 081234567890).")
+			}
+			return nil
+		}),
+	}
+	if !f.HasGuardian {
+		studentPhoneRules = append([]validation.Rule{rule.Required}, studentPhoneRules...)
+	}
+
 	fields := []validation.FieldRules{
 		rule.Field(&f.ProgramID,
 			rule.Required,
@@ -79,7 +94,7 @@ func (f *StoreRegistration) Rules() validation.Rules {
 		),
 		rule.Field(&f.StudentName, rule.Required, rule.Max(150)),
 		rule.Field(&f.StudentEmail, rule.Required, rule.Email, rule.Max(150)),
-		rule.Field(&f.StudentPhone, rule.Required, rule.Max(30)),
+		rule.Field(&f.StudentPhone, studentPhoneRules...),
 		rule.Field(&f.StudentBirthDate,
 			rule.Max(20),
 			rule.Func(func(_ context.Context, field validation.Field) error {
@@ -113,7 +128,16 @@ func (f *StoreRegistration) Rules() validation.Rules {
 					return nil
 				}),
 			),
-			rule.Field(&f.GuardianPhone, rule.Required, rule.Max(30)),
+			rule.Field(&f.GuardianPhone,
+				rule.Required,
+				rule.Max(30),
+				rule.Func(func(_ context.Context, field validation.Field) error {
+					if raw := strings.TrimSpace(field.String()); raw != "" && !whatsapp.IsValidPhone(raw) {
+						return field.Fail("Format nomor WhatsApp wali murid tidak valid (contoh: 081234567890).")
+					}
+					return nil
+				}),
+			),
 		)
 	}
 
@@ -214,13 +238,20 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	var studentPhone *string
+	if form.StudentPhone != nil {
+		if trimmed := strings.TrimSpace(*form.StudentPhone); trimmed != "" {
+			studentPhone = &trimmed
+		}
+	}
+
 	reg := models.Registration{
 		RegistrationCode:   code,
 		ProgramID:          form.ProgramID,
 		CourseClassID:      form.CourseClassID,
 		StudentName:        form.StudentName,
 		StudentEmail:       form.StudentEmail,
-		StudentPhone:       form.StudentPhone,
+		StudentPhone:       studentPhone,
 		StudentBirthDate:   form.StudentBirthDate,
 		SchoolOrOccupation: form.SchoolOrOccupation,
 		EnglishLevel:       form.EnglishLevel,
@@ -233,16 +264,71 @@ func Store(r *web.Request) *web.Response {
 	if form.HasGuardian {
 		reg.GuardianName = form.GuardianName
 		reg.GuardianEmail = form.GuardianEmail
-		reg.GuardianPhone = form.GuardianPhone
+		if form.GuardianPhone != nil {
+			if trimmed := strings.TrimSpace(*form.GuardianPhone); trimmed != "" {
+				reg.GuardianPhone = &trimmed
+			}
+		}
 	}
 
 	if err := model.Create(r, &reg); err != nil {
 		return web.Fail(err)
 	}
 
+	notifyRegistrationReceived(r, &reg)
+
 	inertia.Flash(r, "toast", fmt.Sprintf("Pendaftaran berhasil dikirim! Kode pendaftaran Anda: %s", code))
 
 	return web.Redirect("/register/status?code=" + code)
+}
+
+func notifyRegistrationReceived(r *web.Request, reg *models.Registration) {
+	programName := "Program Tiara Course"
+	if program, err := model.Query[models.Program]().WhereEq("id", reg.ProgramID).First(r); err == nil {
+		programName = program.Name
+	}
+
+	statusURL := urls.To(r, "/register/status?code="+reg.RegistrationCode)
+	msg := fmt.Sprintf(
+		"*Tiara Course — Pendaftaran Diterima*\n\n"+
+			"Halo %s,\n"+
+			"Pendaftaran kursus bahasa Inggris Anda telah kami terima dan sedang menunggu verifikasi Admin.\n\n"+
+			"• Kode Daftar: *%s*\n"+
+			"• Program: %s\n"+
+			"• Level: %s\n\n"+
+			"Cek status kapan saja di:\n%s\n"+
+			"Atau balas pesan ini dengan: *status %s*",
+		reg.StudentName, reg.RegistrationCode, programName, reg.EnglishLevel, statusURL, reg.RegistrationCode,
+	)
+
+	var sentPhone string
+	if reg.StudentPhone != nil {
+		if normalized, ok := whatsapp.NormalizePhone(*reg.StudentPhone); ok {
+			sentPhone = normalized
+			_ = jobs.QueueWhatsApp(r, normalized, reg.StudentName, "registration_received", msg, "")
+		}
+	}
+
+	if reg.HasGuardian && reg.GuardianPhone != nil {
+		if guardianPhone, ok := whatsapp.NormalizePhone(*reg.GuardianPhone); ok && guardianPhone != sentPhone {
+			guardianName := "Wali dari " + reg.StudentName
+			if reg.GuardianName != nil && strings.TrimSpace(*reg.GuardianName) != "" {
+				guardianName = strings.TrimSpace(*reg.GuardianName)
+			}
+			guardianMsg := fmt.Sprintf(
+				"*Tiara Course — Pendaftaran Anak Diterima*\n\n"+
+					"Halo %s,\n"+
+					"Pendaftaran atas nama *%s* telah kami terima dan sedang menunggu verifikasi Admin.\n\n"+
+					"• Kode Daftar: *%s*\n"+
+					"• Program: %s\n"+
+					"• Level: %s\n\n"+
+					"Cek status kapan saja di:\n%s\n"+
+					"Atau balas pesan ini dengan: *status %s*",
+				guardianName, reg.StudentName, reg.RegistrationCode, programName, reg.EnglishLevel, statusURL, reg.RegistrationCode,
+			)
+			_ = jobs.QueueWhatsApp(r, guardianPhone, guardianName, "registration_received", guardianMsg, "")
+		}
+	}
 }
 
 func Status(r *web.Request) *web.Response {

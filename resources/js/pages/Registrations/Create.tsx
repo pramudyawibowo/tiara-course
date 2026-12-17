@@ -129,6 +129,7 @@ export default function CreateRegistration({
             ...data,
             program_id: Number(data.program_id),
             course_class_id: data.course_class_id ? Number(data.course_class_id) : null,
+            student_phone: data.student_phone.trim() || null,
             student_birth_date: data.student_birth_date.trim() || null,
             school_or_occupation: data.school_or_occupation.trim() || null,
             notes: data.notes.trim() || null,
@@ -320,17 +321,24 @@ export default function CreateRegistration({
 
                                     <div>
                                         <label htmlFor="student_phone" className={labelClass}>
-                                            No. WhatsApp / HP *
+                                            {form.data.has_guardian
+                                                ? 'No. WhatsApp Murid (Opsional — sudah ada Wali)'
+                                                : 'No. WhatsApp Murid *'}
                                         </label>
                                         <input
                                             id="student_phone"
                                             type="text"
-                                            required
+                                            required={!form.data.has_guardian}
                                             value={form.data.student_phone}
                                             onChange={(e) => form.setData('student_phone', e.target.value)}
                                             placeholder="0812-xxxx-xxxx"
                                             className={inputClass}
                                         />
+                                        <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
+                                            {form.data.has_guardian
+                                                ? 'Boleh dikosongkan jika murid belum punya HP/WhatsApp; seluruh notifikasi dikirim ke WA Wali.'
+                                                : 'Wajib aktif di WhatsApp untuk notifikasi jadwal, tagihan, dan bot otomatis Tiara Course.'}
+                                        </p>
                                         {form.errors.student_phone && (
                                             <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                                                 {form.errors.student_phone}
@@ -482,7 +490,7 @@ export default function CreateRegistration({
                                                 </div>
                                                 <div>
                                                     <label htmlFor="guardian_phone" className={labelClass}>
-                                                        No. HP Wali *
+                                                        No. WhatsApp Wali *
                                                     </label>
                                                     <input
                                                         id="guardian_phone"
@@ -493,6 +501,10 @@ export default function CreateRegistration({
                                                         placeholder="0812-xxxx-xxxx"
                                                         className={inputClass}
                                                     />
+                                                    <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
+                                                        Wajib aktif di WhatsApp untuk notifikasi kelas, nilai, &amp;
+                                                        tagihan.
+                                                    </p>
                                                     {form.errors.guardian_phone && (
                                                         <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                                                             {form.errors.guardian_phone}

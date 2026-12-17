@@ -61,6 +61,18 @@ func (SendDueInvoiceReminders) Handle(ctx context.Context) error {
 				_ = mail.To(guardian.MailAddress()).Send(ctx, msg)
 			}
 		}
+
+		waMsg := fmt.Sprintf(
+			"*Tiara Course — Pengingat Jatuh Tempo Tagihan*\n\n"+
+				"Halo, tagihan atas nama *%s* akan segera jatuh tempo:\n\n"+
+				"• No. Tagihan: *%s*\n"+
+				"• Keterangan: %s\n"+
+				"• Nominal: *%s*\n"+
+				"• Jatuh Tempo: *%s*\n\n"+
+				"Silakan unggah bukti pembayaran melalui portal Tiara Course atau balas *tagihan* untuk melihat info rekening.",
+			inv.Student.Name, inv.InvoiceNumber, inv.Title, FormatIDR(inv.Amount), *inv.DueDate,
+		)
+		QueueStudentWhatsApp(ctx, inv.Student.ID, "invoice_reminder", waMsg, waMsg)
 	}
 
 	return nil

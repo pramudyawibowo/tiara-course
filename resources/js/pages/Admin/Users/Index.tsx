@@ -9,8 +9,16 @@ import Select from '../../../components/Select';
 import type { SelectOption } from '../../../components/Select';
 import type { SharedPageProps, User } from '../../../types/course';
 
+interface GuardianOption {
+    id: number;
+    name: string;
+    email: string;
+    phone: string | null;
+}
+
 interface AdminUsersProps {
     users: User[];
+    guardians?: GuardianOption[];
 }
 
 type RoleFilter = 'all' | User['role'];
@@ -68,7 +76,7 @@ const roleOptions: SelectOption<User['role']>[] = [
     },
 ];
 
-export default function AdminUsers({ users }: AdminUsersProps) {
+export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
     const page = usePage<SharedPageProps>();
     const currentUser = page.props.auth?.user ?? null;
 
@@ -83,6 +91,7 @@ export default function AdminUsers({ users }: AdminUsersProps) {
         email: '',
         role: 'teacher' as User['role'],
         phone: '',
+        guardian_id: '',
         password: '',
     });
 
@@ -90,8 +99,31 @@ export default function AdminUsers({ users }: AdminUsersProps) {
         name: '',
         role: 'teacher' as User['role'],
         phone: '',
+        guardian_id: '',
         password: '',
     });
+
+    const guardianOptions = useMemo<SelectOption<string>[]>(() => {
+        const list: SelectOption<string>[] = [
+            {
+                value: '',
+                label: 'Tanpa Wali Murid (WA Murid Wajib)',
+                description: 'Murid wajib mengisi nomor WhatsApp sendiri untuk menerima notifikasi.',
+            },
+        ];
+        for (const g of guardians) {
+            list.push({
+                value: String(g.id),
+                label: g.name,
+                description: `${g.email}${g.phone ? ` • WA: ${g.phone}` : ''}`,
+                icon: <Users className="h-3.5 w-3.5" />,
+            });
+        }
+        return list;
+    }, [guardians]);
+
+    const createPhoneOptional = createForm.data.role === 'student' && createForm.data.guardian_id !== '';
+    const editPhoneOptional = editForm.data.role === 'student' && editForm.data.guardian_id !== '';
 
     useEffect(() => {
         if (!editingUser) return;
@@ -133,10 +165,11 @@ export default function AdminUsers({ users }: AdminUsersProps) {
         createForm.transform((data) => ({
             ...data,
             phone: data.phone.trim() || null,
+            guardian_id: data.role === 'student' && data.guardian_id ? Number(data.guardian_id) : null,
         }));
         createForm.post('/admin/users', {
             preserveScroll: true,
-            onSuccess: () => createForm.reset('name', 'email', 'phone', 'password'),
+            onSuccess: () => createForm.reset('name', 'email', 'phone', 'guardian_id', 'password'),
         });
     }
 
@@ -146,6 +179,7 @@ export default function AdminUsers({ users }: AdminUsersProps) {
             name: user.name,
             role: user.role,
             phone: user.phone ?? '',
+            guardian_id: user.guardian_id ? String(user.guardian_id) : '',
             password: '',
         });
         setEditingUser(user);
@@ -157,6 +191,7 @@ export default function AdminUsers({ users }: AdminUsersProps) {
         editForm.transform((data) => ({
             ...data,
             phone: data.phone.trim() || null,
+            guardian_id: data.role === 'student' && data.guardian_id ? Number(data.guardian_id) : null,
             password: data.password.trim() || null,
         }));
         editForm.put(`/admin/users/${editingUser.id}`, {
@@ -287,7 +322,13 @@ export default function AdminUsers({ users }: AdminUsersProps) {
                                 value={createForm.data.role}
                                 options={roleOptions}
                                 invalid={Boolean(createForm.errors.role)}
-                                onChange={(val) => createForm.setData('role', val)}
+                                onChange={(val) =>
+                                    createForm.setData((prev) => ({
+                                        ...prev,
+                                        role: val,
+                                        guardian_id: val === 'student' ? prev.guardian_id : '',
+                                    }))
+                                }
                             />
                             {createForm.errors.role && (
                                 <p className="mt-1 text-xs text-rose-600">{createForm.errors.role}</p>
@@ -296,11 +337,12 @@ export default function AdminUsers({ users }: AdminUsersProps) {
 
                         <div>
                             <label htmlFor="new_user_phone" className={labelClass}>
-                                No. WhatsApp / HP
+                                {createPhoneOptional ? 'No. WhatsApp (Opsional)' : 'No. WhatsApp *'}
                             </label>
                             <input
                                 id="new_user_phone"
                                 type="text"
+                                required={!createPhoneOptional}
                                 placeholder="0812-xxxx-xxxx"
                                 value={createForm.data.phone}
                                 onChange={(e) => createForm.setData('phone', e.target.value)}
@@ -330,6 +372,25 @@ export default function AdminUsers({ users }: AdminUsersProps) {
                             )}
                         </div>
                     </div>
+
+                    {createForm.data.role === 'student' && (
+                        <div className="mt-4 max-w-md">
+                            <label htmlFor="new_user_guardian" className={labelClass}>
+                                Tautkan Wali Murid (Opsional — jika ditautkan, WA murid boleh kosong)
+                            </label>
+                            <Select
+                                id="new_user_guardian"
+                                className="mt-1"
+                                value={createForm.data.guardian_id}
+                                options={guardianOptions}
+                                invalid={Boolean(createForm.errors.guardian_id)}
+                                onChange={(val) => createForm.setData('guardian_id', val)}
+                            />
+                            {createForm.errors.guardian_id && (
+                                <p className="mt-1 text-xs text-rose-600">{createForm.errors.guardian_id}</p>
+                            )}
+                        </div>
+                    )}
 
                     <div className="mt-4 flex justify-end">
                         <button
@@ -449,12 +510,24 @@ export default function AdminUsers({ users }: AdminUsersProps) {
                                                     </span>
                                                 </td>
                                                 <td className="px-4 py-3.5 text-xs text-stone-600 dark:text-stone-400">
-                                                    {u.phone || '—'}
+                                                    {u.phone ? (
+                                                        u.phone
+                                                    ) : u.role === 'student' && u.guardian_id ? (
+                                                        <span className="inline-flex rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                            Via WA Wali
+                                                        </span>
+                                                    ) : (
+                                                        '—'
+                                                    )}
                                                 </td>
                                                 <td className="px-4 py-3.5 text-xs text-stone-600 dark:text-stone-400">
                                                     {u.role === 'teacher' ? (
                                                         <span className="font-medium tabular-nums text-forest-700 dark:text-forest-300">
                                                             Mengampu {u.classes_count ?? 0} kelas
+                                                        </span>
+                                                    ) : u.role === 'student' && u.guardian_name ? (
+                                                        <span className="text-stone-600 dark:text-stone-300">
+                                                            Wali: <strong>{u.guardian_name}</strong>
                                                         </span>
                                                     ) : (
                                                         <span className="text-stone-400">—</span>
@@ -555,17 +628,42 @@ export default function AdminUsers({ users }: AdminUsersProps) {
                                         value={editForm.data.role}
                                         options={roleOptions}
                                         disabled={currentUser?.id === editingUser.id}
-                                        onChange={(val) => editForm.setData('role', val)}
+                                        onChange={(val) =>
+                                            editForm.setData((prev) => ({
+                                                ...prev,
+                                                role: val,
+                                                guardian_id: val === 'student' ? prev.guardian_id : '',
+                                            }))
+                                        }
                                     />
                                     {editForm.errors.role && (
                                         <p className="mt-1 text-xs text-rose-600">{editForm.errors.role}</p>
                                     )}
                                 </div>
 
+                                {editForm.data.role === 'student' && (
+                                    <div>
+                                        <label className={labelClass}>Wali Murid (Opsional)</label>
+                                        <Select
+                                            className="mt-1"
+                                            value={editForm.data.guardian_id}
+                                            options={guardianOptions}
+                                            invalid={Boolean(editForm.errors.guardian_id)}
+                                            onChange={(val) => editForm.setData('guardian_id', val)}
+                                        />
+                                        {editForm.errors.guardian_id && (
+                                            <p className="mt-1 text-xs text-rose-600">{editForm.errors.guardian_id}</p>
+                                        )}
+                                    </div>
+                                )}
+
                                 <div>
-                                    <label className={labelClass}>No. WhatsApp / HP</label>
+                                    <label className={labelClass}>
+                                        {editPhoneOptional ? 'No. WhatsApp (Opsional — ada Wali)' : 'No. WhatsApp *'}
+                                    </label>
                                     <input
                                         type="text"
+                                        required={!editPhoneOptional}
                                         value={editForm.data.phone}
                                         onChange={(e) => editForm.setData('phone', e.target.value)}
                                         className={fieldClass}

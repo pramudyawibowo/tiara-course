@@ -5,6 +5,7 @@ export interface User {
     role: 'admin' | 'teacher' | 'student' | 'guardian';
     phone: string | null;
     guardian_id: number | null;
+    guardian_name?: string;
     classes_count?: number;
 }
 
@@ -46,7 +47,7 @@ export interface Registration {
     course_class_id: number | null;
     student_name: string;
     student_email: string;
-    student_phone: string;
+    student_phone: string | null;
     student_birth_date: string | null;
     school_or_occupation: string | null;
     english_level: string;
@@ -198,6 +199,19 @@ export interface FAQ {
     answer: string;
     is_active: boolean;
     sort_order: number;
+}
+
+export interface WhatsappLog {
+    id: number;
+    direction: 'outbound' | 'inbound';
+    phone: string;
+    recipient_name: string | null;
+    event_type: string;
+    message: string;
+    status: 'queued' | 'sent' | 'failed' | 'skipped' | 'received';
+    provider_message_id: string | null;
+    error_message: string | null;
+    created_at: string;
 }
 
 export interface LandingContent {

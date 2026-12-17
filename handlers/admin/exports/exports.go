@@ -24,8 +24,8 @@ func Registrations(r *web.Request) *web.Response {
 	var buf strings.Builder
 	w := csv.NewWriter(&buf)
 	_ = w.Write([]string{
-		"Kode", "Tanggal", "Nama Murid", "Email", "No HP", "Level",
-		"Skor Placement", "Program", "Kelas", "Wali", "Email Wali", "Status",
+		"Kode", "Tanggal", "Nama Murid", "Email", "No WA Murid", "Level",
+		"Skor Placement", "Program", "Kelas", "Wali", "Email Wali", "No WA Wali", "Status",
 	})
 
 	for _, reg := range items {
@@ -41,6 +41,10 @@ func Registrations(r *web.Request) *web.Response {
 		if reg.PlacementScore != nil {
 			score = strconv.FormatInt(*reg.PlacementScore, 10)
 		}
+		studentPhone := ""
+		if reg.StudentPhone != nil {
+			studentPhone = *reg.StudentPhone
+		}
 		guardianName := ""
 		if reg.GuardianName != nil {
 			guardianName = *reg.GuardianName
@@ -49,19 +53,24 @@ func Registrations(r *web.Request) *web.Response {
 		if reg.GuardianEmail != nil {
 			guardianEmail = *reg.GuardianEmail
 		}
+		guardianPhone := ""
+		if reg.GuardianPhone != nil {
+			guardianPhone = *reg.GuardianPhone
+		}
 
 		_ = w.Write([]string{
 			reg.RegistrationCode,
 			reg.CreatedAt.Format("2006-01-02"),
 			reg.StudentName,
 			reg.StudentEmail,
-			reg.StudentPhone,
+			studentPhone,
 			reg.EnglishLevel,
 			score,
 			programName,
 			className,
 			guardianName,
 			guardianEmail,
+			guardianPhone,
 			reg.Status,
 		})
 	}

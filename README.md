@@ -34,6 +34,7 @@
 | **Wali Murid** | `/dashboard` | Memantau seluruh data belajar, kehadiran, nilai, rapor perkembangan, materi, serta tagihan & bukti pembayaran milik anak-anak yang terhubung. |
 
 ### Fitur Pendukung
+- **Integrasi Bot & Notifikasi WhatsApp (GOWA)**: Terhubung dengan [Go WhatsApp Web Multidevice (GOWA)](https://github.com/aldinokemal/go-whatsapp-web-multidevice) untuk notifikasi otomatis (pendaftaran, persetujuan, tagihan, verifikasi bayar, pengingat jatuh tempo, nilai akhir, rapor), panel monitoring & uji kirim (`/admin/whatsapp`), serta webhook bot interaktif (`POST /api/webhooks/gowa`) untuk perintah `menu`, `program`, `daftar`, `status <KODE>`, `jadwal`, `tagihan`, dan `nilai`. Nomor WhatsApp wajib diisi untuk seluruh akun, **kecuali murid yang memiliki Wali Murid** (opsional; notifikasi otomatis dikirim ke WA Wali tanpa duplikasi).
 - **Buku Pedoman Per Role (`/guide`)**: Panduan penggunaan aplikasi interaktif yang otomatis menyesuaikan peran pengguna (dapat dicetak/PDF).
 - **Akun & Keamanan**: Ubah profil & password (`/settings/profile`), lupa & reset password via email (`/forgot-password`), rate limiting pada form login/registrasi/reset password, serta dukungan HTTPS reverse proxy (`TRUSTED_PROXIES`).
 - **Antrean Email & Penjadwalan**: Pengiriman email persetujuan pendaftaran, verifikasi pembayaran, dan pengingat tagihan jatuh tempo harian (`08:00`) melalui queue worker & scheduler.
@@ -226,7 +227,29 @@ location / {
 
 - Secara bawaan aplikasi sudah memercayai proxy dari jaringan loopback & private (`127.0.0.0/8`, `::1/128`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`, `fc00::/7`). Jika proxy berada di luar rentang tersebut, set `TRUSTED_PROXIES=*` atau CIDR proxy Anda di `.env`.
 
-### 4. Penjadwalan (Cron Scheduler)
+### 4. Mengaktifkan Bot WhatsApp (GOWA)
+
+`docker-compose.yml` menyertakan profil opsional `whatsapp` menggunakan image resmi `aldinokemal2104/go-whatsapp-web-multidevice:latest`:
+
+```ini
+GOWA_ENABLED=true
+GOWA_URL=http://gowa:3000
+GOWA_BASIC_AUTH_USER=admin
+GOWA_BASIC_AUTH_PASSWORD=password-kuat-gowa
+GOWA_WEBHOOK_SECRET=secret-webhook-anda
+```
+
+Jalankan bersama profil `whatsapp`:
+
+```bash
+docker compose --profile whatsapp up -d
+```
+
+1. Buka dashboard GOWA di `http://<host-vps>:3000` (login dengan `GOWA_BASIC_AUTH_USER` & `GOWA_BASIC_AUTH_PASSWORD`) lalu scan QR Code menggunakan nomor WhatsApp resmi Tiara Course.
+2. Buka panel Admin **`/admin/whatsapp`** untuk memeriksa status koneksi, mengirim pesan uji coba, dan memantau log pesan keluar/masuk.
+3. GOWA otomatis meneruskan pesan masuk ke `http://app:8000/api/webhooks/gowa` (atau arahkan `WHATSAPP_WEBHOOK` ke `https://domain-anda.com/api/webhooks/gowa` jika GOWA berjalan di server terpisah).
+
+### 5. Penjadwalan (Cron Scheduler)
 
 Untuk menjalankan pengingat tagihan jatuh tempo harian (`08:00`), tambahkan cron di host:
 

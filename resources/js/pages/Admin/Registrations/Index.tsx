@@ -92,7 +92,8 @@ export default function RegistrationsIndex({
                 reg.registration_code.toLowerCase().includes(q) ||
                 reg.student_name.toLowerCase().includes(q) ||
                 reg.student_email.toLowerCase().includes(q) ||
-                reg.student_phone.toLowerCase().includes(q) ||
+                (reg.student_phone?.toLowerCase().includes(q) ?? false) ||
+                (reg.guardian_phone?.toLowerCase().includes(q) ?? false) ||
                 (reg.program?.name.toLowerCase().includes(q) ?? false) ||
                 (reg.guardian_name?.toLowerCase().includes(q) ?? false)
             );
@@ -359,15 +360,22 @@ export default function RegistrationsIndex({
                                                     <div className="text-xs text-stone-500 dark:text-stone-400">
                                                         {reg.student_email}
                                                     </div>
-                                                    <a
-                                                        href={buildWhatsappHref(reg.student_phone)}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-forest-700 hover:underline dark:text-forest-400"
-                                                    >
-                                                        <MessageCircle className="h-3 w-3" />
-                                                        {reg.student_phone}
-                                                    </a>
+                                                    {reg.student_phone ? (
+                                                        <a
+                                                            href={buildWhatsappHref(reg.student_phone)}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-forest-700 hover:underline dark:text-forest-400"
+                                                        >
+                                                            <MessageCircle className="h-3 w-3" />
+                                                            {reg.student_phone}
+                                                        </a>
+                                                    ) : (
+                                                        <span className="mt-0.5 inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                            <MessageCircle className="h-3 w-3" />
+                                                            Via WA Wali
+                                                        </span>
+                                                    )}
                                                     {(reg.school_or_occupation || reg.student_birth_date) && (
                                                         <div className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
                                                             {[

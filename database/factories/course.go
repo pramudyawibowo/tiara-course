@@ -42,7 +42,7 @@ var Registration = factory.New(func(fake *factory.Faker) models.Registration {
 		RegistrationCode: fmt.Sprintf("TC-%d", fake.Number(100000, 999999)),
 		StudentName:      fake.Name(),
 		StudentEmail:     fake.Unique().Email(),
-		StudentPhone:     "081234567890",
+		StudentPhone:     new("081234567890"),
 		EnglishLevel:     "Beginner",
 		Status:           models.RegistrationPending,
 	}

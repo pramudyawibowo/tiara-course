@@ -11,6 +11,7 @@ const labelClass = 'block text-xs font-semibold text-stone-700 dark:text-stone-3
 export default function ProfileEdit() {
     const page = usePage<SharedPageProps>();
     const user = page.props.auth?.user;
+    const phoneOptional = user?.role === 'student' && Boolean(user?.guardian_id);
 
     const [showPasswords, setShowPasswords] = useState(false);
 
@@ -86,16 +87,22 @@ export default function ProfileEdit() {
                         </div>
                         <div>
                             <label htmlFor="profile_phone" className={labelClass}>
-                                No. WhatsApp / HP
+                                {phoneOptional ? 'No. WhatsApp (Opsional — terhubung ke Wali)' : 'No. WhatsApp *'}
                             </label>
                             <input
                                 id="profile_phone"
                                 type="text"
-                                placeholder="0812..."
+                                required={!phoneOptional}
+                                placeholder="0812-xxxx-xxxx"
                                 value={profileForm.data.phone}
                                 onChange={(e) => profileForm.setData('phone', e.target.value)}
                                 className={inputClass}
                             />
+                            <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
+                                {phoneOptional
+                                    ? 'Boleh kosong jika belum memiliki WA pribadi; notifikasi tetap masuk ke WA Wali Murid.'
+                                    : 'Digunakan untuk menerima notifikasi otomatis & perintah bot WhatsApp (jadwal, tagihan, nilai).'}
+                            </p>
                             {profileForm.errors.phone && (
                                 <p className="mt-1 text-xs text-rose-600">{profileForm.errors.phone}</p>
                             )}

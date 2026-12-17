@@ -15,6 +15,7 @@ import {
     LogIn,
     LogOut,
     Menu,
+    MessageCircle,
     Receipt,
     Settings,
     UserPlus,
@@ -116,6 +117,11 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
             href: '/admin/landing',
             label: 'Konten Landing',
             icon: <LayoutTemplate className="h-4 w-4 shrink-0" />,
+        },
+        {
+            href: '/admin/whatsapp',
+            label: 'Bot WhatsApp',
+            icon: <MessageCircle className="h-4 w-4 shrink-0" />,
         },
     ];
 

@@ -161,6 +161,21 @@ const ROLE_MANUALS: Record<RoleKey, RoleManual> = {
                     'Di bagian bawah halaman, tambah/edit/nonaktifkan Testimoni Murid & Wali dan FAQ (Tanya Jawab) yang langsung tampil di halaman utama (/).',
                 ],
             },
+            {
+                id: 'admin-whatsapp',
+                menu: '8. Bot & Notifikasi WhatsApp (GOWA)',
+                path: '/admin/whatsapp',
+                summary:
+                    'Mengelola koneksi gateway GOWA, mengirim pesan uji coba, menyalin endpoint webhook, dan memantau riwayat pesan bot.',
+                steps: [
+                    'Buka menu Bot WhatsApp (/admin/whatsapp) untuk memeriksa status koneksi perangkat WhatsApp di server GOWA.',
+                    'Salin Endpoint Webhook (/api/webhooks/gowa) dan pasang pada konfigurasi GOWA agar murid, wali murid, maupun calon pendaftar dapat memakai perintah bot (menu, program, status, jadwal, tagihan, nilai).',
+                    'Gunakan formulir Uji Kirim Pesan untuk memastikan pesan keluar terkirim lancar, lalu pantau log keluar/masuk pada tabel riwayat di bagian bawah.',
+                ],
+                notes: [
+                    'Nomor WhatsApp wajib bagi setiap pengguna, namun opsional bagi murid yang terhubung ke akun Wali Murid—seluruh notifikasi WA otomatis dikirim ke nomor Wali Murid.',
+                ],
+            },
         ],
         rules: [
             {

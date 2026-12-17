@@ -2,6 +2,7 @@ package reports
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"go.laravel.com/auth"
@@ -11,6 +12,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/jobs"
 	"app/models"
 )
 
@@ -89,6 +91,21 @@ func Store(r *web.Request) *web.Response {
 	if err := model.Create(r, &report); err != nil {
 		return web.Fail(err)
 	}
+
+	waMsg := fmt.Sprintf(
+		"*Tiara Course — Rapor Perkembangan Baru*\n\n"+
+			"Guru telah menerbitkan rapor perkembangan untuk kelas *%s*:\n\n"+
+			"• Judul: *%s* (%s)\n"+
+			"• Speaking: %d/5 | Listening: %d/5\n"+
+			"• Grammar: %d/5 | Vocabulary: %d/5\n"+
+			"• Ringkasan: %s\n\n"+
+			"Lihat detail lengkapnya di Portal Tiara Course.",
+		class.Name, report.Title, report.ReportDate,
+		report.SpeakingScore, report.ListeningScore,
+		report.GrammarScore, report.VocabularyScore,
+		report.Summary,
+	)
+	jobs.QueueStudentWhatsApp(r, report.StudentID, "progress_report_created", waMsg, waMsg)
 
 	inertia.Flash(r, "toast", "Laporan perkembangan murid berhasil disimpan.")
 	return web.Back()

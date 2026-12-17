@@ -50,6 +50,12 @@ services:
       SESSION_DRIVER: database
       FILESYSTEM_DISK: local
       INERTIA_SSR: "false"
+      GOWA_ENABLED: ${GOWA_ENABLED:-false}
+      GOWA_URL: ${GOWA_URL:-}
+      GOWA_BASIC_AUTH_USER: ${GOWA_BASIC_AUTH_USER:-}
+      GOWA_BASIC_AUTH_PASSWORD: ${GOWA_BASIC_AUTH_PASSWORD:-}
+      GOWA_DEVICE_ID: ${GOWA_DEVICE_ID:-}
+      GOWA_WEBHOOK_SECRET: ${GOWA_WEBHOOK_SECRET:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -94,7 +100,21 @@ services:
       redis:
         condition: service_healthy
 
+  gowa:
+    image: aldinokemal2104/go-whatsapp-web-multidevice:latest
+    profiles: ["whatsapp"]
+    restart: unless-stopped
+    ports:
+      - "${GOWA_PORT:-3000}:3000"
+    environment:
+      APP_BASIC_AUTH: ${GOWA_BASIC_AUTH_USER:-admin}:${GOWA_BASIC_AUTH_PASSWORD:-changeme}
+      WHATSAPP_WEBHOOK: ${GOWA_WEBHOOK_URL:-http://app:8000/api/webhooks/gowa}
+      WHATSAPP_WEBHOOK_SECRET: ${GOWA_WEBHOOK_SECRET:-}
+    volumes:
+      - gowa_data:/app/storages
+
 volumes:
   pgdata:
   redisdata:
   storage_data:
+  gowa_data:

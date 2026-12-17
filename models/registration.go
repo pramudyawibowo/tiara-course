@@ -19,7 +19,7 @@ type Registration struct {
 	CourseClassID      *int64     `json:"course_class_id"`
 	StudentName        string     `json:"student_name"`
 	StudentEmail       string     `json:"student_email"`
-	StudentPhone       string     `json:"student_phone"`
+	StudentPhone       *string    `json:"student_phone"`
 	StudentBirthDate   *string    `json:"student_birth_date"`
 	SchoolOrOccupation *string    `json:"school_or_occupation"`
 	EnglishLevel       string     `json:"english_level"`

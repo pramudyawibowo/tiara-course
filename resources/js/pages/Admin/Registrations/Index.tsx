@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { AlertTriangle, Calendar, Check, Copy, MessageCircle, Search, Video, X } from 'lucide-react';
+import { AlertTriangle, Award, Calendar, Check, Copy, Download, MessageCircle, Search, Video, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import AdminGuide from '../../../components/AdminGuide';
 import AppLayout from '../../../components/AppLayout';
@@ -200,6 +200,13 @@ export default function RegistrationsIndex({
                             awal.
                         </p>
                     </div>
+                    <a
+                        href="/admin/exports/registrations"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200 dark:hover:bg-stone-800"
+                    >
+                        <Download className="h-3.5 w-3.5 text-forest-700 dark:text-forest-400" />
+                        Ekspor CSV
+                    </a>
                 </div>
 
                 <AdminGuide
@@ -390,6 +397,13 @@ export default function RegistrationsIndex({
                                                             {reg.english_level}
                                                         </strong>
                                                     </div>
+                                                    {reg.placement_score !== null &&
+                                                        reg.placement_score !== undefined && (
+                                                            <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-forest-50 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-forest-800 dark:bg-forest-950/70 dark:text-forest-300">
+                                                                <Award className="h-3 w-3" />
+                                                                Placement: {reg.placement_score}/100
+                                                            </span>
+                                                        )}
                                                     {reg.program && (
                                                         <div className="mt-0.5 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
                                                             {reg.program.sessions_count}x •{' '}

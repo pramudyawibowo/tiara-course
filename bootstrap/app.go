@@ -85,5 +85,60 @@ func share(r *web.Request) (inertia.Props, error) {
 		}
 	}
 
+	if user != nil && (user.IsTeacher() || user.IsAdmin()) {
+		pendingGrades, err := countPendingGrades(r, user)
+		if err != nil {
+			return nil, err
+		}
+		props["teacherCounts"] = map[string]int{
+			"pendingGrades": pendingGrades,
+		}
+	}
+
 	return props, nil
+}
+
+func countPendingGrades(r *web.Request, user *models.User) (int, error) {
+	query := model.Query[models.CourseClass]().
+		WithQuery("class_sessions", func(q *model.Builder[models.ClassSession]) *model.Builder[models.ClassSession] {
+			return q.With("attendances")
+		}).
+		WithQuery("enrollments", func(q *model.Builder[models.Enrollment]) *model.Builder[models.Enrollment] {
+			return q.WhereEq("status", models.EnrollmentActive).With("attendances")
+		})
+	if !user.IsAdmin() {
+		query = query.WhereEq("teacher_id", user.ID)
+	}
+
+	classes, err := query.Get(r)
+	if err != nil {
+		return 0, err
+	}
+
+	count := 0
+	for _, cls := range classes {
+		for _, sess := range cls.ClassSessions {
+			for _, a := range sess.Attendances {
+				if a.Status == models.AttendancePresent && a.Score == nil {
+					count++
+					break
+				}
+			}
+		}
+		for _, enr := range cls.Enrollments {
+			if enr.FinalScore != nil || enr.SessionsQuota <= 0 {
+				continue
+			}
+			var used int64
+			for _, a := range enr.Attendances {
+				if a.Status == models.AttendancePresent || a.Status == models.AttendanceAbsent {
+					used++
+				}
+			}
+			if used >= enr.SessionsQuota {
+				count++
+			}
+		}
+	}
+	return count, nil
 }

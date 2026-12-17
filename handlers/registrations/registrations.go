@@ -29,6 +29,7 @@ type StoreRegistration struct {
 	StudentBirthDate   *string `json:"student_birth_date"`
 	SchoolOrOccupation *string `json:"school_or_occupation"`
 	EnglishLevel       string  `json:"english_level"`
+	PlacementScore     *int64  `json:"placement_score"`
 	Notes              *string `json:"notes"`
 	HasGuardian        bool    `json:"has_guardian"`
 	GuardianName       *string `json:"guardian_name"`
@@ -91,6 +92,7 @@ func (f *StoreRegistration) Rules() validation.Rules {
 		),
 		rule.Field(&f.SchoolOrOccupation, rule.Max(150)),
 		rule.Field(&f.EnglishLevel, rule.Required, rule.In("Beginner", "Elementary", "Intermediate", "Advanced")),
+		rule.Field(&f.PlacementScore, rule.Min(0), rule.Max(100)),
 		rule.Field(&f.Notes, rule.Max(1000)),
 	}
 
@@ -116,8 +118,10 @@ func (f *StoreRegistration) Rules() validation.Rules {
 }
 
 type CreateQuery struct {
-	Program int64 `json:"program"`
-	Class   int64 `json:"class"`
+	Program int64  `json:"program"`
+	Class   int64  `json:"class"`
+	Level   string `json:"level"`
+	Score   int64  `json:"score"`
 }
 
 type TrackQuery struct {
@@ -158,10 +162,23 @@ func Create(r *web.Request) *web.Response {
 		}
 	}
 
+	recommendedLevel := ""
+	switch query.Level {
+	case "Beginner", "Elementary", "Intermediate", "Advanced":
+		recommendedLevel = query.Level
+	}
+
+	var placementScore *int64
+	if query.Score > 0 && query.Score <= 100 {
+		placementScore = &query.Score
+	}
+
 	return inertia.Render("Registrations/Create", inertia.Props{
 		"programs":          programs,
 		"selectedProgramId": selectedProgramID,
 		"selectedClassId":   selectedClassID,
+		"recommendedLevel":  recommendedLevel,
+		"placementScore":    placementScore,
 	})
 }
 
@@ -186,6 +203,7 @@ func Store(r *web.Request) *web.Response {
 		StudentBirthDate:   form.StudentBirthDate,
 		SchoolOrOccupation: form.SchoolOrOccupation,
 		EnglishLevel:       form.EnglishLevel,
+		PlacementScore:     form.PlacementScore,
 		Notes:              form.Notes,
 		HasGuardian:        form.HasGuardian,
 		Status:             models.RegistrationPending,

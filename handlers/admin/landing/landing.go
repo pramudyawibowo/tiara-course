@@ -91,9 +91,27 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	testimonials, err := model.Query[models.Testimonial]().
+		OrderBy("sort_order").
+		OrderBy("id").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	faqs, err := model.Query[models.FAQ]().
+		OrderBy("sort_order").
+		OrderBy("id").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Admin/Landing/Index", inertia.Props{
-		"landing":  content,
-		"defaults": models.DefaultLandingContent(),
+		"landing":      content,
+		"defaults":     models.DefaultLandingContent(),
+		"testimonials": testimonials,
+		"faqs":         faqs,
 	})
 }
 

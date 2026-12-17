@@ -27,3 +27,7 @@ func Admin(_ *factory.Faker, user *models.User) {
 func Guardian(_ *factory.Faker, user *models.User) {
 	user.Role = models.RoleGuardian
 }
+
+func Teacher(_ *factory.Faker, user *models.User) {
+	user.Role = models.RoleTeacher
+}

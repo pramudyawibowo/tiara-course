@@ -1,0 +1,16 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Pengingat Jatuh Tempo Tagihan</h1>
+<p>Halo <strong>{{.StudentName}}</strong>,</p>
+<p>
+    Kami ingin mengingatkan bahwa tagihan <strong>{{.InvoiceNumber}}</strong> ({{.InvoiceTitle}})
+    sebesar <strong>{{.AmountFormatted}}</strong> akan jatuh tempo pada <strong>{{.DueDate}}</strong>.
+</p>
+<p>Silakan cek nomor rekening / QRIS resmi dan unggah bukti transfer Anda melalui Portal.</p>
+
+{{template "mail::button" (dict
+    "Label" "Bayar & Unggah Bukti"
+    "URL" (route "dashboard")
+)}}
+{{end}}

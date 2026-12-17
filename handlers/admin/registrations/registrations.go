@@ -11,11 +11,14 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
+	"go.laravel.com/mail"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/jobs"
+	"app/mails"
 	"app/models"
 )
 
@@ -92,8 +95,15 @@ func Approve(r *web.Request) *web.Response {
 
 	var (
 		approvedCode  string
+		studentName   string
 		studentEmail  string
+		guardianEmail string
+		programName   string
+		className     string
+		classSchedule string
 		invoiceNumber string
+		invoiceAmount int64
+		invoiceDue    string
 	)
 
 	err = db.Transaction(r, func(ctx context.Context) error {
@@ -110,6 +120,11 @@ func Approve(r *web.Request) *web.Response {
 		}
 
 		program, err := model.Query[models.Program]().WhereEq("id", reg.ProgramID).First(ctx)
+		if err != nil {
+			return err
+		}
+
+		courseClass, err := model.Query[models.CourseClass]().WhereEq("id", form.CourseClassID).First(ctx)
 		if err != nil {
 			return err
 		}
@@ -132,6 +147,7 @@ func Approve(r *web.Request) *web.Response {
 					return err
 				}
 				guardianID = &guardianUser.ID
+				guardianEmail = guardianUser.Email
 			}
 		}
 
@@ -144,6 +160,7 @@ func Approve(r *web.Request) *web.Response {
 			StudentID:      studentUser.ID,
 			CourseClassID:  form.CourseClassID,
 			RegistrationID: &reg.ID,
+			SessionsQuota:  program.SessionsCount,
 			Status:         models.EnrollmentActive,
 			EnrolledAt:     now,
 		}
@@ -156,13 +173,15 @@ func Approve(r *web.Request) *web.Response {
 			return err
 		}
 
+		dueStr := now.AddDate(0, 0, 7).Format("2006-01-02")
 		invoice := models.Invoice{
 			InvoiceNumber:  invNumber,
 			StudentID:      studentUser.ID,
 			RegistrationID: &reg.ID,
+			EnrollmentID:   &enrollment.ID,
 			Title:          fmt.Sprintf("Biaya Paket (%dx Pertemuan) – %s", program.SessionsCount, program.Name),
 			Amount:         program.Fee,
-			DueDate:        new(now.AddDate(0, 0, 7).Format("2006-01-02")),
+			DueDate:        new(dueStr),
 			Status:         models.InvoiceUnpaid,
 		}
 		if err := model.Create(ctx, &invoice); err != nil {
@@ -180,8 +199,14 @@ func Approve(r *web.Request) *web.Response {
 		}
 
 		approvedCode = reg.RegistrationCode
+		studentName = studentUser.Name
 		studentEmail = studentUser.Email
+		programName = program.Name
+		className = courseClass.Name
+		classSchedule = fmt.Sprintf("%s • %s", courseClass.ScheduleDays, courseClass.ScheduleTime)
 		invoiceNumber = invoice.InvoiceNumber
+		invoiceAmount = invoice.Amount
+		invoiceDue = dueStr
 		return nil
 	})
 	if errors.Is(err, errRegistrationAlreadyProcessed) {
@@ -194,6 +219,34 @@ func Approve(r *web.Request) *web.Response {
 	}
 	if err != nil {
 		return web.Fail(err)
+	}
+
+	_ = mail.To(mail.Address{Name: studentName, Email: studentEmail}).Queue(r, mails.RegistrationApprovedMail{
+		StudentName:      studentName,
+		RegistrationCode: approvedCode,
+		ProgramName:      programName,
+		ClassName:        className,
+		Schedule:         classSchedule,
+		LoginEmail:       studentEmail,
+		InitialPassword:  defaultNewUserPassword,
+		InvoiceNumber:    invoiceNumber,
+		AmountFormatted:  jobs.FormatIDR(invoiceAmount),
+		DueDate:          invoiceDue,
+	})
+	if guardianEmail != "" {
+		_ = mail.To(mail.Addr(guardianEmail)).Queue(r, mails.RegistrationApprovedMail{
+			StudentName:      studentName,
+			RegistrationCode: approvedCode,
+			ProgramName:      programName,
+			ClassName:        className,
+			Schedule:         classSchedule,
+			LoginEmail:       guardianEmail,
+			InitialPassword:  defaultNewUserPassword,
+			InvoiceNumber:    invoiceNumber,
+			AmountFormatted:  jobs.FormatIDR(invoiceAmount),
+			DueDate:          invoiceDue,
+			IsGuardianCopy:   true,
+		})
 	}
 
 	inertia.Flash(r, "toast", fmt.Sprintf("Pendaftaran %s disetujui! Akun murid (%s) & tagihan %s telah dibuat (password awal: %s).", approvedCode, studentEmail, invoiceNumber, defaultNewUserPassword))

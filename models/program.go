@@ -1,6 +1,11 @@
 package models
 
-import "time"
+import (
+	"context"
+	"time"
+
+	"go.laravel.com/auth"
+)
 
 type Program struct {
 	ID            int64     `json:"id"`
@@ -22,6 +27,7 @@ type Program struct {
 type CourseClass struct {
 	ID              int64     `json:"id"`
 	ProgramID       int64     `json:"program_id"`
+	TeacherID       *int64    `json:"teacher_id"`
 	Name            string    `json:"name"`
 	InstructorName  string    `json:"instructor_name"`
 	ScheduleDays    string    `json:"schedule_days"`
@@ -34,7 +40,23 @@ type CourseClass struct {
 	CreatedAt       time.Time `json:"created_at"`
 	UpdatedAt       time.Time `json:"updated_at"`
 
-	Program          *Program     `json:"program,omitzero" model:"belongs_to"`
-	Enrollments      []Enrollment `json:"enrollments,omitzero" model:"has_many"`
-	EnrollmentsCount *int         `json:"enrollments_count,omitzero" model:"count"`
+	Program            *Program           `json:"program,omitzero" model:"belongs_to"`
+	Teacher            *User              `json:"teacher,omitzero" model:"belongs_to,foreign_key=teacher_id"`
+	Enrollments        []Enrollment       `json:"enrollments,omitzero" model:"has_many"`
+	EnrollmentsCount   *int               `json:"enrollments_count,omitzero" model:"count"`
+	ClassSessions      []ClassSession     `json:"class_sessions,omitzero" model:"has_many"`
+	ClassSessionsCount *int               `json:"class_sessions_count,omitzero" model:"count"`
+	LearningMaterials  []LearningMaterial `json:"learning_materials,omitzero" model:"has_many"`
+}
+
+func ManageClass(class *CourseClass) auth.Ability[User] {
+	return func(_ context.Context, user *User) error {
+		if user.IsAdmin() {
+			return auth.Allow(true)
+		}
+		if user.IsTeacher() && class != nil && class.TeacherID != nil && *class.TeacherID == user.ID {
+			return auth.Allow(true)
+		}
+		return auth.Allow(false)
+	}
 }

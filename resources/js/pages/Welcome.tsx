@@ -1,15 +1,29 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { MotionConfig, motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Calendar, Check, Clock, Mail, MessageCircle, Users, Video } from 'lucide-react';
-import { useRef } from 'react';
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import {
+    ArrowRight,
+    ArrowUpRight,
+    Calendar,
+    Check,
+    ChevronDown,
+    Clock,
+    Mail,
+    MessageCircle,
+    Star,
+    Users,
+    Video,
+} from 'lucide-react';
+import { useRef, useState } from 'react';
 import BrandLogo from '../components/BrandLogo';
 import ThemeSwitcher from '../components/ThemeSwitcher';
-import type { LandingContent, Program, SharedPageProps } from '../types/course';
+import type { FAQ, LandingContent, Program, SharedPageProps, Testimonial } from '../types/course';
 import { buildWhatsappHref, formatRupiah } from '../types/course';
 
 interface WelcomeProps {
     programs: Program[];
     landing: LandingContent;
+    testimonials?: Testimonial[];
+    faqs?: FAQ[];
 }
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -34,9 +48,10 @@ const heroItem = {
     },
 };
 
-export default function Welcome({ programs, landing }: WelcomeProps) {
+export default function Welcome({ programs, landing, testimonials = [], faqs = [] }: WelcomeProps) {
     const page = usePage<SharedPageProps>();
     const user = page.props.auth?.user ?? null;
+    const [openFaqId, setOpenFaqId] = useState<number | null>(faqs.length > 0 ? faqs[0].id || 1 : null);
 
     const heroRef = useRef<HTMLElement | null>(null);
     const { scrollYProgress } = useScroll();
@@ -132,6 +147,12 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                                 Cara Daftar
                             </a>
                             <Link
+                                href="/placement-test"
+                                className="transition-colors hover:text-forest-700 dark:hover:text-forest-300"
+                            >
+                                Placement Test
+                            </Link>
+                            <Link
                                 href="/register/status"
                                 className="transition-colors hover:text-forest-700 dark:hover:text-forest-300"
                             >
@@ -144,10 +165,20 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
 
                             {user ? (
                                 <Link
-                                    href={user.role === 'admin' ? '/admin' : '/dashboard'}
+                                    href={
+                                        user.role === 'admin'
+                                            ? '/admin'
+                                            : user.role === 'teacher'
+                                              ? '/teacher'
+                                              : '/dashboard'
+                                    }
                                     className="rounded-xl bg-forest-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-forest-800 active:scale-[0.98] dark:bg-forest-600 dark:hover:bg-forest-500"
                                 >
-                                    {user.role === 'admin' ? 'Panel Admin' : 'Portal Belajar'}
+                                    {user.role === 'admin'
+                                        ? 'Panel Admin'
+                                        : user.role === 'teacher'
+                                          ? 'Portal Guru'
+                                          : 'Portal Belajar'}
                                 </Link>
                             ) : (
                                 <>
@@ -348,13 +379,22 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                                     {landing.programs_subtitle}
                                 </p>
                             </div>
-                            <Link
-                                href="/register"
-                                className="group inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:text-forest-900 dark:text-forest-300 dark:hover:text-forest-200"
-                            >
-                                Formulir Pendaftaran
-                                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                            </Link>
+                            <div className="flex flex-wrap items-center gap-5">
+                                <Link
+                                    href="/placement-test"
+                                    className="group inline-flex items-center gap-1.5 text-sm font-semibold text-stone-600 hover:text-forest-700 dark:text-stone-300 dark:hover:text-forest-300"
+                                >
+                                    Cek Level Gratis
+                                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                </Link>
+                                <Link
+                                    href="/register"
+                                    className="group inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:text-forest-900 dark:text-forest-300 dark:hover:text-forest-200"
+                                >
+                                    Formulir Pendaftaran
+                                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                </Link>
+                            </div>
                         </motion.div>
 
                         {programs.length === 0 ? (
@@ -567,6 +607,124 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                         </div>
                     </section>
 
+                    {/* Testimonials Section */}
+                    {testimonials.length > 0 && (
+                        <section
+                            id="testimoni"
+                            className="border-t border-stone-200/90 bg-paper-muted/50 py-16 dark:border-stone-800 dark:bg-ink-dark"
+                        >
+                            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                                <motion.div
+                                    initial={{ opacity: 0, y: 16 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={VIEWPORT}
+                                    transition={{ duration: 0.5, ease: EASE }}
+                                    className="max-w-xl"
+                                >
+                                    <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
+                                        Cerita Murid &amp; Orang Tua
+                                    </span>
+                                    <h2 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl dark:text-white">
+                                        Dipercaya Murid &amp; Wali Murid
+                                    </h2>
+                                </motion.div>
+
+                                <div className="mt-10 grid gap-5 md:grid-cols-3">
+                                    {testimonials.map((t, idx) => (
+                                        <motion.figure
+                                            key={t.id || `${t.author_name}-${idx}`}
+                                            initial={{ opacity: 0, y: 16 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={VIEWPORT}
+                                            transition={{ duration: 0.45, delay: idx * 0.06, ease: EASE }}
+                                            className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-surface-dark"
+                                        >
+                                            <div>
+                                                <div className="flex items-center gap-0.5 text-amber-500">
+                                                    {Array.from({ length: Math.min(5, Math.max(1, t.rating)) }).map(
+                                                        (_, sIdx) => (
+                                                            <Star key={sIdx} className="h-3.5 w-3.5 fill-current" />
+                                                        ),
+                                                    )}
+                                                </div>
+                                                <blockquote className="mt-4 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
+                                                    &ldquo;{t.quote}&rdquo;
+                                                </blockquote>
+                                            </div>
+                                            <figcaption className="mt-5 border-t border-stone-100 pt-4 dark:border-stone-800">
+                                                <div className="text-sm font-bold text-ink dark:text-white">
+                                                    {t.author_name}
+                                                </div>
+                                                <div className="text-xs text-stone-500 dark:text-stone-400">
+                                                    {t.author_role}
+                                                </div>
+                                            </figcaption>
+                                        </motion.figure>
+                                    ))}
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
+                    {/* FAQ Section */}
+                    {faqs.length > 0 && (
+                        <section id="faq" className="mx-auto max-w-4xl px-4 pt-16 pb-4 sm:px-6">
+                            <motion.div
+                                initial={{ opacity: 0, y: 16 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={VIEWPORT}
+                                transition={{ duration: 0.5, ease: EASE }}
+                                className="text-center"
+                            >
+                                <span className="text-xs font-semibold uppercase tracking-widest text-terracotta-600 dark:text-terracotta-200">
+                                    Tanya Jawab
+                                </span>
+                                <h2 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl dark:text-white">
+                                    Pertanyaan yang Sering Diajukan
+                                </h2>
+                            </motion.div>
+
+                            <div className="mt-8 divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-surface-dark">
+                                {faqs.map((faq, idx) => {
+                                    const faqKey = faq.id || idx + 1;
+                                    const isOpen = openFaqId === faqKey;
+                                    return (
+                                        <div key={faqKey}>
+                                            <button
+                                                type="button"
+                                                aria-expanded={isOpen}
+                                                onClick={() => setOpenFaqId(isOpen ? null : faqKey)}
+                                                className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-4 text-left text-sm font-semibold text-ink transition hover:bg-paper/60 dark:text-white dark:hover:bg-stone-800/40"
+                                            >
+                                                <span>{faq.question}</span>
+                                                <ChevronDown
+                                                    className={`h-4 w-4 shrink-0 text-stone-400 transition-transform duration-200 ${
+                                                        isOpen ? 'rotate-180 text-forest-700 dark:text-forest-400' : ''
+                                                    }`}
+                                                />
+                                            </button>
+                                            <AnimatePresence initial={false}>
+                                                {isOpen && (
+                                                    <motion.div
+                                                        initial={{ height: 0, opacity: 0 }}
+                                                        animate={{ height: 'auto', opacity: 1 }}
+                                                        exit={{ height: 0, opacity: 0 }}
+                                                        transition={{ duration: 0.2, ease: EASE }}
+                                                        className="overflow-hidden"
+                                                    >
+                                                        <p className="px-6 pb-5 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+                                                            {faq.answer}
+                                                        </p>
+                                                    </motion.div>
+                                                )}
+                                            </AnimatePresence>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </section>
+                    )}
+
                     {/* Bottom CTA */}
                     <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
                         <motion.div
@@ -613,6 +771,14 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                                         className="transition-colors hover:text-forest-700 dark:hover:text-forest-300"
                                     >
                                         Daftar Les
+                                    </Link>
+                                </div>
+                                <div>
+                                    <Link
+                                        href="/placement-test"
+                                        className="transition-colors hover:text-forest-700 dark:hover:text-forest-300"
+                                    >
+                                        Placement Test Gratis
                                     </Link>
                                 </div>
                                 <div>

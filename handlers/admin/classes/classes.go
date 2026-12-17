@@ -3,6 +3,7 @@ package classes
 import (
 	"context"
 	"net/url"
+	"strings"
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -15,6 +16,7 @@ import (
 
 type ClassForm struct {
 	ProgramID       int64   `json:"program_id"`
+	TeacherID       *int64  `json:"teacher_id"`
 	Name            string  `json:"name"`
 	InstructorName  string  `json:"instructor_name"`
 	ScheduleDays    string  `json:"schedule_days"`
@@ -29,8 +31,26 @@ type ClassForm struct {
 func (f *ClassForm) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.ProgramID, rule.Required, model.Exists[models.Program]()),
+		rule.Field(&f.TeacherID,
+			rule.Func(func(ctx context.Context, field validation.Field) error {
+				if f.TeacherID == nil {
+					return nil
+				}
+				exists, err := model.Query[models.User]().
+					WhereEq("id", *f.TeacherID).
+					WhereEq("role", models.RoleTeacher).
+					Exists(ctx)
+				if err != nil {
+					return err
+				}
+				if !exists {
+					return field.Fail("Akun guru yang dipilih tidak valid.")
+				}
+				return nil
+			}),
+		),
 		rule.Field(&f.Name, rule.Required, rule.Max(150)),
-		rule.Field(&f.InstructorName, rule.Required, rule.Max(150)),
+		rule.Field(&f.InstructorName, rule.Max(150)),
 		rule.Field(&f.ScheduleDays, rule.Required, rule.Max(100)),
 		rule.Field(&f.ScheduleTime, rule.Required, rule.Max(100)),
 		rule.Field(&f.MeetingPlatform, rule.Required, rule.In("Zoom Meeting", "Google Meet", "Lainnya")),
@@ -54,10 +74,36 @@ func (f *ClassForm) Rules() validation.Rules {
 	)
 }
 
+func resolveInstructorName(ctx context.Context, teacherID *int64, fallback string) (string, error) {
+	trimmed := strings.TrimSpace(fallback)
+	if teacherID != nil {
+		teacher, err := model.Query[models.User]().WhereEq("id", *teacherID).First(ctx)
+		if err != nil {
+			return "", err
+		}
+		if trimmed == "" {
+			return teacher.Name, nil
+		}
+		return trimmed, nil
+	}
+	if trimmed == "" {
+		return "", nil
+	}
+	return trimmed, nil
+}
+
 func Store(r *web.Request) *web.Response {
 	form, err := r.Validate[ClassForm]()
 	if err != nil {
 		return web.Fail(err)
+	}
+
+	instructorName, err := resolveInstructorName(r, form.TeacherID, form.InstructorName)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if instructorName == "" {
+		return web.Invalid("instructor_name", "Pilih akun guru atau isi nama pengajar.")
 	}
 
 	room := form.Room
@@ -67,8 +113,9 @@ func Store(r *web.Request) *web.Response {
 
 	class := models.CourseClass{
 		ProgramID:       form.ProgramID,
+		TeacherID:       form.TeacherID,
 		Name:            form.Name,
-		InstructorName:  form.InstructorName,
+		InstructorName:  instructorName,
 		ScheduleDays:    form.ScheduleDays,
 		ScheduleTime:    form.ScheduleTime,
 		MeetingPlatform: form.MeetingPlatform,
@@ -96,14 +143,23 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	instructorName, err := resolveInstructorName(r, form.TeacherID, form.InstructorName)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if instructorName == "" {
+		return web.Invalid("instructor_name", "Pilih akun guru atau isi nama pengajar.")
+	}
+
 	room := form.Room
 	if room == "" {
 		room = "Online"
 	}
 
 	class.ProgramID = form.ProgramID
+	class.TeacherID = form.TeacherID
 	class.Name = form.Name
-	class.InstructorName = form.InstructorName
+	class.InstructorName = instructorName
 	class.ScheduleDays = form.ScheduleDays
 	class.ScheduleTime = form.ScheduleTime
 	class.MeetingPlatform = form.MeetingPlatform

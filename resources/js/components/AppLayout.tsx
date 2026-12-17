@@ -2,10 +2,13 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
     AlertCircle,
+    Award,
+    BookMarked,
     BookOpen,
     CheckCircle2,
     ClipboardCheck,
     ClipboardList,
+    GraduationCap,
     Layers,
     LayoutDashboard,
     LayoutTemplate,
@@ -13,7 +16,9 @@ import {
     LogOut,
     Menu,
     Receipt,
+    Settings,
     UserPlus,
+    Users,
     X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -29,6 +34,7 @@ interface AppLayoutProps {
 
 const roleLabels: Record<string, string> = {
     admin: 'Admin',
+    teacher: 'Guru',
     student: 'Murid',
     guardian: 'Wali Murid',
 };
@@ -45,6 +51,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
     const page = usePage<SharedPageProps>();
     const user = page.props.auth?.user ?? null;
     const adminCounts = page.props.adminCounts;
+    const teacherCounts = page.props.teacherCounts;
     const toast = typeof page.flash?.toast === 'string' ? page.flash.toast : null;
     const flashError = typeof page.flash?.error === 'string' ? page.flash.error : null;
     const status = typeof page.props.status === 'string' ? page.props.status : null;
@@ -61,6 +68,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
 
     const publicItems: NavItem[] = [
         { href: '/', label: 'Beranda & Program', icon: <BookOpen className="h-4 w-4 shrink-0" />, exact: true },
+        { href: '/placement-test', label: 'Tes Level', icon: <Award className="h-4 w-4 shrink-0" />, exact: true },
         { href: '/register', label: 'Daftar Les', icon: <UserPlus className="h-4 w-4 shrink-0" />, exact: true },
         {
             href: '/register/status',
@@ -88,6 +96,17 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
             icon: <Layers className="h-4 w-4 shrink-0" />,
         },
         {
+            href: '/admin/users',
+            label: 'Guru & Akun',
+            icon: <Users className="h-4 w-4 shrink-0" />,
+        },
+        {
+            href: '/teacher',
+            label: 'Supervisi Akademik',
+            icon: <GraduationCap className="h-4 w-4 shrink-0" />,
+            badge: teacherCounts?.pendingGrades ?? 0,
+        },
+        {
             href: '/admin/invoices',
             label: 'Pembayaran',
             icon: <Receipt className="h-4 w-4 shrink-0" />,
@@ -100,11 +119,33 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
         },
     ];
 
+    const teacherItems: NavItem[] = [
+        {
+            href: '/teacher',
+            label: 'Dashboard Guru',
+            icon: <LayoutDashboard className="h-4 w-4 shrink-0" />,
+            badge: teacherCounts?.pendingGrades ?? 0,
+        },
+    ];
+
     const portalItems: NavItem[] = [
         {
             href: '/dashboard',
             label: 'Portal Belajar',
             icon: <LayoutDashboard className="h-4 w-4 shrink-0" />,
+        },
+    ];
+
+    const settingsItems: NavItem[] = [
+        {
+            href: '/guide',
+            label: 'Buku Pedoman',
+            icon: <BookMarked className="h-4 w-4 shrink-0" />,
+        },
+        {
+            href: '/settings/profile',
+            label: 'Pengaturan Akun',
+            icon: <Settings className="h-4 w-4 shrink-0" />,
         },
     ];
 
@@ -148,7 +189,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
     }
 
     const sidebarContent = (
-        <div className="flex h-full flex-col justify-between">
+        <div className="flex h-full flex-col justify-between overflow-y-auto">
             <div>
                 <div className="flex items-center justify-between border-b border-stone-200/80 px-5 py-4 dark:border-stone-800">
                     <Link
@@ -168,7 +209,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                     </button>
                 </div>
 
-                <nav className="space-y-6 px-3 py-5">
+                <nav className="space-y-5 px-3 py-5">
                     {user?.role === 'admin' && (
                         <div>
                             <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">
@@ -178,12 +219,30 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                         </div>
                     )}
 
-                    {user && user.role !== 'admin' && (
+                    {user?.role === 'teacher' && (
+                        <div>
+                            <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">
+                                Portal Guru
+                            </p>
+                            <div className="mt-2 space-y-1">{teacherItems.map(renderNavLink)}</div>
+                        </div>
+                    )}
+
+                    {user && (user.role === 'student' || user.role === 'guardian') && (
                         <div>
                             <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">
                                 Portal
                             </p>
                             <div className="mt-2 space-y-1">{portalItems.map(renderNavLink)}</div>
+                        </div>
+                    )}
+
+                    {user && (
+                        <div>
+                            <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">
+                                Panduan &amp; Akun
+                            </p>
+                            <div className="mt-2 space-y-1">{settingsItems.map(renderNavLink)}</div>
                         </div>
                     )}
 
@@ -254,7 +313,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
         <div className="min-h-screen bg-paper text-ink transition-colors dark:bg-ink-dark dark:text-stone-100">
             <Head title={title ? `${title} — Tiara Course` : 'Tiara Course — Kursus Bahasa Inggris'} />
 
-            <header className="sticky top-0 z-30 flex items-center justify-between border-b border-stone-200/90 bg-white/95 px-4 py-3 backdrop-blur-sm lg:hidden dark:border-stone-800 dark:bg-surface-dark/95">
+            <header className="sticky top-0 z-30 flex items-center justify-between border-b border-stone-200/90 bg-white/95 px-4 py-3 backdrop-blur-sm lg:hidden print:hidden dark:border-stone-800 dark:bg-surface-dark/95">
                 <Link href="/" className="inline-flex items-center text-ink dark:text-white">
                     <BrandLogo size="sm" showSubtitle={false} />
                 </Link>
@@ -270,7 +329,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
 
             <AnimatePresence>
                 {mobileOpen && (
-                    <div className="fixed inset-0 z-40 flex lg:hidden">
+                    <div className="fixed inset-0 z-40 flex lg:hidden print:hidden">
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
@@ -293,11 +352,11 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
             </AnimatePresence>
 
             <div className="flex min-h-screen">
-                <aside className="hidden w-64 shrink-0 border-r border-stone-200/90 bg-white lg:sticky lg:top-0 lg:block lg:h-screen dark:border-stone-800 dark:bg-surface-dark">
+                <aside className="hidden w-64 shrink-0 border-r border-stone-200/90 bg-white lg:sticky lg:top-0 lg:block lg:h-screen print:hidden dark:border-stone-800 dark:bg-surface-dark">
                     {sidebarContent}
                 </aside>
 
-                <main className="min-w-0 flex-1 px-4 py-7 sm:px-8 lg:py-9">
+                <main className="min-w-0 flex-1 px-4 py-7 sm:px-8 lg:py-9 print:p-0">
                     <div className="mx-auto max-w-6xl">
                         <AnimatePresence>
                             {showBanner && toast && (
@@ -307,7 +366,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -6 }}
                                     transition={{ duration: 0.16 }}
-                                    className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-forest-200 bg-forest-50 px-4 py-3 text-sm font-medium text-forest-900 dark:border-forest-800/80 dark:bg-forest-950/70 dark:text-forest-100"
+                                    className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-forest-200 bg-forest-50 px-4 py-3 text-sm font-medium text-forest-900 print:hidden dark:border-forest-800/80 dark:bg-forest-950/70 dark:text-forest-100"
                                 >
                                     <div className="flex items-start gap-2.5">
                                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-forest-700 dark:text-forest-300" />
@@ -330,7 +389,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -6 }}
                                     transition={{ duration: 0.16 }}
-                                    className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/60 dark:text-rose-200"
+                                    className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900 print:hidden dark:border-rose-900/70 dark:bg-rose-950/60 dark:text-rose-200"
                                 >
                                     <div className="flex items-start gap-2.5">
                                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
@@ -353,7 +412,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -6 }}
                                     transition={{ duration: 0.16 }}
-                                    className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-800 dark:border-stone-800 dark:bg-surface-dark dark:text-stone-200"
+                                    className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-800 print:hidden dark:border-stone-800 dark:bg-surface-dark dark:text-stone-200"
                                 >
                                     <span>{status}</span>
                                     <button

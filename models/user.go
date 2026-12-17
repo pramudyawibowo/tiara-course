@@ -5,10 +5,12 @@ import (
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/mail"
 )
 
 const (
 	RoleAdmin    = "admin"
+	RoleTeacher  = "teacher"
 	RoleStudent  = "student"
 	RoleGuardian = "guardian"
 )
@@ -27,8 +29,16 @@ type User struct {
 	UpdatedAt       time.Time  `json:"updated_at"`
 }
 
+func (u User) MailAddress() mail.Address {
+	return mail.Address{Name: u.Name, Email: u.Email}
+}
+
 func (u *User) IsAdmin() bool {
 	return u != nil && u.Role == RoleAdmin
+}
+
+func (u *User) IsTeacher() bool {
+	return u != nil && u.Role == RoleTeacher
 }
 
 func (u *User) IsStudent() bool {
@@ -46,6 +56,12 @@ func CurrentUser(ctx context.Context) *User {
 func RequireAdmin() auth.Ability[User] {
 	return func(_ context.Context, user *User) error {
 		return auth.Allow(user.IsAdmin())
+	}
+}
+
+func RequireTeacher() auth.Ability[User] {
+	return func(_ context.Context, user *User) error {
+		return auth.Allow(user.IsTeacher() || user.IsAdmin())
 	}
 }
 

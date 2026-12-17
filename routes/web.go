@@ -11,20 +11,38 @@ import (
 
 	adminclasses "app/handlers/admin/classes"
 	admindashboard "app/handlers/admin/dashboard"
+	adminexports "app/handlers/admin/exports"
+	adminfaqs "app/handlers/admin/faqs"
 	admininvoices "app/handlers/admin/invoices"
 	adminlanding "app/handlers/admin/landing"
+	adminpaymentmethods "app/handlers/admin/paymentmethods"
 	adminprograms "app/handlers/admin/programs"
 	adminregistrations "app/handlers/admin/registrations"
+	admintestimonials "app/handlers/admin/testimonials"
+	adminusers "app/handlers/admin/users"
 	"app/handlers/dashboard"
+	"app/handlers/guide"
 	"app/handlers/invoices"
+	"app/handlers/passwords"
+	"app/handlers/placement"
+	"app/handlers/profile"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
+	teacherclasses "app/handlers/teacher/classes"
+	teacherdashboard "app/handlers/teacher/dashboard"
+	teacherfinalgrades "app/handlers/teacher/finalgrades"
+	teachermaterials "app/handlers/teacher/materials"
+	teacherreports "app/handlers/teacher/reports"
+	teachersessiongrades "app/handlers/teacher/sessiongrades"
+	teachersessions "app/handlers/teacher/sessions"
+	"app/handlers/userpasswords"
 	"app/handlers/welcome"
 	"app/middleware"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show).Name("home")
+	route.Get("/placement-test", placement.Show).Name("placement.show")
 
 	route.Prefix("/register").Name("register.").Group(func(route *routing.Router) {
 		route.Get("/", registrations.Create).Name("create")
@@ -39,15 +57,55 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/login", sessions.Store).
 			Middleware(laravelmw.ThrottlePerMinute(10).WithBucket("login")).
 			Name("login.store")
+
+		route.Get("/forgot-password", passwords.Create).Name("password.request")
+		route.Post("/forgot-password", passwords.Store).
+			Middleware(laravelmw.ThrottlePerMinute(5).WithBucket("password-reset")).
+			Name("password.email")
+		route.Get("/reset-password/{token}", passwords.Edit).Name("password.reset")
+		route.Post("/reset-password", passwords.Update).
+			Middleware(laravelmw.ThrottlePerMinute(10).WithBucket("password-reset")).
+			Name("password.update")
 	})
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
+		route.Get("/guide", guide.Show).Name("guide.show")
+
+		route.Get("/settings/profile", profile.Edit).Name("profile.edit")
+		route.Put("/settings/profile", profile.Update).Name("profile.update")
+		route.Put("/settings/password", userpasswords.Update).Name("profile.password")
+
+		route.Get("/invoices/{invoice}", invoices.Show).Name("invoices.show")
 		route.Post("/invoices/{invoice}/proof", invoices.UploadProof).Name("invoices.proof")
+
+		route.Prefix("/teacher").Name("teacher.").Middleware(middleware.RequireTeacher{}).Group(func(route *routing.Router) {
+			route.Get("/", teacherdashboard.Show).Name("dashboard")
+			route.Get("/classes/{class}", teacherclasses.Show).Name("classes.show")
+			route.Put("/classes/{class}", teacherclasses.Update).Name("classes.update")
+
+			route.Post("/classes/{class}/sessions", teachersessions.Store).Name("sessions.store")
+			route.Put("/sessions/{session}/grades", teachersessiongrades.Update).Name("sessions.grades")
+			route.Delete("/sessions/{session}", teachersessions.Destroy).Name("sessions.destroy")
+			route.Put("/enrollments/{enrollment}/final-grade", teacherfinalgrades.Update).Name("enrollments.final-grade")
+
+			route.Post("/classes/{class}/materials", teachermaterials.Store).Name("materials.store")
+			route.Delete("/materials/{material}", teachermaterials.Destroy).Name("materials.destroy")
+
+			route.Post("/classes/{class}/reports", teacherreports.Store).Name("reports.store")
+			route.Delete("/reports/{report}", teacherreports.Destroy).Name("reports.destroy")
+		})
 
 		route.Prefix("/admin").Name("admin.").Middleware(middleware.RequireAdmin{}).Group(func(route *routing.Router) {
 			route.Get("/", admindashboard.Show).Name("dashboard")
+
+			route.Resource("users", routing.Resource{
+				Index:   adminusers.Index,
+				Store:   adminusers.Store,
+				Update:  adminusers.Update,
+				Destroy: adminusers.Destroy,
+			})
 
 			route.Resource("programs", routing.Resource{
 				Index:   adminprograms.Index,
@@ -70,12 +128,33 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 			route.Resource("invoices", routing.Resource{
 				Index: admininvoices.Index,
+				Store: admininvoices.Store,
 			})
 			route.Post("/invoices/{invoice}/verify", admininvoices.Verify).Name("invoices.verify")
 			route.Post("/invoices/{invoice}/reject", admininvoices.Reject).Name("invoices.reject")
 
+			route.Post("/payment-methods", adminpaymentmethods.Store).Name("payment-methods.store")
+			route.Post("/payment-methods/{method}", adminpaymentmethods.Update).Name("payment-methods.update")
+			route.Delete("/payment-methods/{method}", adminpaymentmethods.Destroy).Name("payment-methods.destroy")
+
 			route.Get("/landing", adminlanding.Edit).Name("landing.edit")
 			route.Post("/landing", adminlanding.Update).Name("landing.update")
+
+			route.Resource("testimonials", routing.Resource{
+				Store:   admintestimonials.Store,
+				Update:  admintestimonials.Update,
+				Destroy: admintestimonials.Destroy,
+			})
+
+			route.Resource("faqs", routing.Resource{
+				Store:   adminfaqs.Store,
+				Update:  adminfaqs.Update,
+				Destroy: adminfaqs.Destroy,
+			})
+
+			route.Get("/exports/registrations", adminexports.Registrations).Name("exports.registrations")
+			route.Get("/exports/invoices", adminexports.Invoices).Name("exports.invoices")
+			route.Get("/exports/students", adminexports.Students).Name("exports.students")
 		})
 	})
 

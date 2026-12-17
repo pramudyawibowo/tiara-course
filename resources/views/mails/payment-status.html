@@ -1,0 +1,26 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+{{if .Approved}}
+<h1>Pembayaran Anda Telah Lunas</h1>
+<p>Halo <strong>{{.RecipientName}}</strong>,</p>
+<p>
+    Terima kasih! Bukti pembayaran untuk tagihan <strong>{{.InvoiceNumber}}</strong> ({{.InvoiceTitle}})
+    sebesar <strong>{{.AmountFormatted}}</strong> telah diverifikasi dan dinyatakan <strong>Lunas</strong>.
+</p>
+<p>Anda dapat mencetak atau menyimpan kuitansi resmi langsung dari Portal Murid/Wali.</p>
+{{else}}
+<h1>Bukti Pembayaran Perlu Diunggah Ulang</h1>
+<p>Halo <strong>{{.RecipientName}}</strong>,</p>
+<p>
+    Bukti pembayaran untuk tagihan <strong>{{.InvoiceNumber}}</strong> ({{.InvoiceTitle}}) sebesar
+    <strong>{{.AmountFormatted}}</strong> belum dapat kami verifikasi.
+</p>
+<p>Mohon periksa kembali nominal serta kejelasan foto struk, lalu unggah ulang melalui Portal.</p>
+{{end}}
+
+{{template "mail::button" (dict
+    "Label" "Buka Portal Pembayaran"
+    "URL" (route "dashboard")
+)}}
+{{end}}

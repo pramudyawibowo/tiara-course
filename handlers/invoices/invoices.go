@@ -25,6 +25,85 @@ func (f *UploadProofForm) Rules() validation.Rules {
 	)
 }
 
+func Show(r *web.Request) *web.Response {
+	invoice, err := model.FromRoute[models.Invoice](r, "invoice")
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	student, err := model.Query[models.User]().WhereEq("id", invoice.StudentID).First(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := auth.Authorize(r, models.ManageInvoice(&invoice, &student)); err != nil {
+		return web.Fail(err)
+	}
+
+	var proofURL string
+	if invoice.PaymentProofPath != nil && *invoice.PaymentProofPath != "" {
+		if u, err := storage.Use("public").URL(r, *invoice.PaymentProofPath); err == nil {
+			proofURL = u
+		}
+	}
+
+	landing, err := models.CurrentLandingContent(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	var className, programName string
+	if invoice.EnrollmentID != nil {
+		enr, err := model.Query[models.Enrollment]().
+			WhereEq("id", *invoice.EnrollmentID).
+			With("course_class.program").
+			First(r)
+		if err == nil && enr.CourseClass != nil {
+			className = enr.CourseClass.Name
+			if enr.CourseClass.Program != nil {
+				programName = enr.CourseClass.Program.Name
+			}
+		}
+	} else if invoice.RegistrationID != nil {
+		reg, err := model.Query[models.Registration]().
+			WhereEq("id", *invoice.RegistrationID).
+			With("program", "course_class").
+			First(r)
+		if err == nil {
+			if reg.Program != nil {
+				programName = reg.Program.Name
+			}
+			if reg.CourseClass != nil {
+				className = reg.CourseClass.Name
+			}
+		}
+	}
+
+	return inertia.Render("Invoices/Receipt", inertia.Props{
+		"invoice": map[string]any{
+			"id":                invoice.ID,
+			"invoice_number":    invoice.InvoiceNumber,
+			"title":             invoice.Title,
+			"amount":            invoice.Amount,
+			"due_date":          invoice.DueDate,
+			"status":            invoice.Status,
+			"payment_notes":     invoice.PaymentNotes,
+			"payment_proof_url": proofURL,
+			"paid_at":           invoice.PaidAt,
+			"verified_at":       invoice.VerifiedAt,
+			"created_at":        invoice.CreatedAt,
+			"sessions_added":    invoice.SessionsAdded,
+			"student":           student,
+		},
+		"programName": programName,
+		"className":   className,
+		"contact": map[string]string{
+			"whatsapp": landing.ContactWhatsapp,
+			"email":    landing.ContactEmail,
+		},
+	})
+}
+
 func UploadProof(r *web.Request) *web.Response {
 	invoice, err := model.FromRoute[models.Invoice](r, "invoice")
 	if err != nil {

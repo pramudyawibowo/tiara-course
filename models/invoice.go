@@ -19,6 +19,8 @@ type Invoice struct {
 	InvoiceNumber    string     `json:"invoice_number"`
 	StudentID        int64      `json:"student_id"`
 	RegistrationID   *int64     `json:"registration_id"`
+	EnrollmentID     *int64     `json:"enrollment_id"`
+	SessionsAdded    int64      `json:"sessions_added"`
 	Title            string     `json:"title"`
 	Amount           int64      `json:"amount"`
 	DueDate          *string    `json:"due_date"`
@@ -30,7 +32,21 @@ type Invoice struct {
 	CreatedAt        time.Time  `json:"created_at"`
 	UpdatedAt        time.Time  `json:"updated_at"`
 
-	Student *User `json:"student,omitzero" model:"belongs_to"`
+	Student    *User       `json:"student,omitzero" model:"belongs_to"`
+	Enrollment *Enrollment `json:"enrollment,omitzero" model:"belongs_to"`
+}
+
+type PaymentMethod struct {
+	ID            int64     `json:"id"`
+	BankName      string    `json:"bank_name"`
+	AccountName   string    `json:"account_name"`
+	AccountNumber string    `json:"account_number"`
+	Instructions  *string   `json:"instructions"`
+	QrisImagePath *string   `json:"qris_image_path"`
+	IsActive      bool      `json:"is_active"`
+	SortOrder     int64     `json:"sort_order"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }
 
 func ManageInvoice(invoice *Invoice, student *User) auth.Ability[User] {

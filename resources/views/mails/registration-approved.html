@@ -1,0 +1,27 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Pendaftaran Anda Disetujui</h1>
+<p>Halo {{if .IsGuardianCopy}}Wali dari {{end}}<strong>{{.StudentName}}</strong>,</p>
+<p>
+    Pendaftaran Tiara Course dengan kode <strong>{{.RegistrationCode}}</strong> telah disetujui.
+    Akun portal belajar dan tagihan awal sudah aktif.
+</p>
+
+{{template "mail::panel" (render "details" .)}}
+
+{{template "mail::button" (dict
+    "Label" "Masuk ke Portal"
+    "URL" (route "login")
+)}}
+
+<p>Demi keamanan, segera ubah password awal Anda di menu <strong>Pengaturan Akun</strong> setelah berhasil masuk.</p>
+{{end}}
+
+{{define "details"}}
+<strong>Program:</strong> {{.ProgramName}}<br>
+<strong>Kelas:</strong> {{.ClassName}} ({{.Schedule}})<br>
+<strong>Email Login:</strong> {{.LoginEmail}}<br>
+<strong>Password Awal:</strong> {{.InitialPassword}}<br>
+<strong>Tagihan:</strong> {{.InvoiceNumber}} — {{.AmountFormatted}} (Jatuh tempo: {{.DueDate}})
+{{end}}

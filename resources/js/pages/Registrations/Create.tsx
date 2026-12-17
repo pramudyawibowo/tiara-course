@@ -1,6 +1,6 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, BookOpen, Calendar, GraduationCap, ShieldCheck, Video } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, Calendar, GraduationCap, ShieldCheck, Video } from 'lucide-react';
 import { useMemo } from 'react';
 import AppLayout from '../../components/AppLayout';
 import Select from '../../components/Select';
@@ -12,6 +12,8 @@ interface CreateRegistrationProps {
     programs: Program[];
     selectedProgramId?: number;
     selectedClassId?: number;
+    recommendedLevel?: string;
+    placementScore?: number | null;
 }
 
 const inputClass =
@@ -45,6 +47,8 @@ export default function CreateRegistration({
     programs,
     selectedProgramId = 0,
     selectedClassId = 0,
+    recommendedLevel = '',
+    placementScore = null,
 }: CreateRegistrationProps) {
     const page = usePage<SharedPageProps>();
     const currentUser = page.props.auth?.user ?? null;
@@ -73,7 +77,8 @@ export default function CreateRegistration({
         student_phone: '',
         student_birth_date: '',
         school_or_occupation: '',
-        english_level: 'Beginner',
+        english_level: recommendedLevel || 'Beginner',
+        placement_score: placementScore,
         notes: '',
         has_guardian: currentUser?.role === 'guardian',
         guardian_name: currentUser?.role === 'guardian' ? currentUser.name : '',
@@ -175,6 +180,36 @@ export default function CreateRegistration({
                                 Lengkapi data calon murid di bawah ini. Data wali murid bersifat opsional (disarankan
                                 untuk murid usia sekolah agar orang tua dapat memantau jadwal dan tagihan).
                             </p>
+                            {placementScore !== null && placementScore !== undefined ? (
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-forest-200 bg-forest-50/70 px-4 py-3 text-xs text-forest-900 dark:border-forest-800 dark:bg-forest-950/60 dark:text-forest-100">
+                                    <div className="flex items-center gap-2">
+                                        <Award className="h-4 w-4 shrink-0 text-forest-700 dark:text-forest-400" />
+                                        <span>
+                                            Hasil Placement Test tersimpan:{' '}
+                                            <strong className="tabular-nums">Skor {placementScore}/100</strong> •
+                                            Rekomendasi level{' '}
+                                            <strong>{recommendedLevel || form.data.english_level}</strong>
+                                        </span>
+                                    </div>
+                                    <Link
+                                        href="/placement-test"
+                                        className="font-semibold text-forest-700 hover:underline dark:text-forest-300"
+                                    >
+                                        Ulangi Tes
+                                    </Link>
+                                </div>
+                            ) : (
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-paper px-4 py-3 text-xs text-stone-600 dark:border-stone-800 dark:bg-ink-dark dark:text-stone-400">
+                                    <span>Belum yakin level bahasa Inggris Anda saat ini?</span>
+                                    <Link
+                                        href="/placement-test"
+                                        className="inline-flex items-center gap-1 font-semibold text-forest-700 hover:underline dark:text-forest-300"
+                                    >
+                                        Ikuti Placement Test Gratis (±3 menit)
+                                        <ArrowRight className="h-3.5 w-3.5" />
+                                    </Link>
+                                </div>
+                            )}
                         </div>
 
                         <form onSubmit={handleSubmit} className="mt-6 space-y-6">

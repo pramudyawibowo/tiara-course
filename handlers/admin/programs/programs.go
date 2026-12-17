@@ -44,6 +44,7 @@ func Index(r *web.Request) *web.Response {
 		WithCount("registrations").
 		WithQuery("course_classes", func(q *model.Builder[models.CourseClass]) *model.Builder[models.CourseClass] {
 			return q.
+				With("teacher").
 				WithCountQuery("enrollments", func(eq *model.Builder[models.Enrollment]) *model.Builder[models.Enrollment] {
 					return eq.WhereEq("status", models.EnrollmentActive)
 				}).
@@ -55,8 +56,17 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	teachers, err := model.Query[models.User]().
+		WhereEq("role", models.RoleTeacher).
+		OrderBy("name").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Admin/Programs/Index", inertia.Props{
 		"programs": programs,
+		"teachers": teachers,
 	})
 }
 

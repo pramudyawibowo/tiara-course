@@ -79,3 +79,87 @@ func CurrentLandingContent(ctx context.Context) (LandingContent, error) {
 
 	return LandingContent{}, err
 }
+
+type Testimonial struct {
+	ID         int64     `json:"id"`
+	AuthorName string    `json:"author_name"`
+	AuthorRole string    `json:"author_role"`
+	Quote      string    `json:"quote"`
+	Rating     int64     `json:"rating" db:",default"`
+	IsActive   bool      `json:"is_active"`
+	SortOrder  int64     `json:"sort_order"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
+}
+
+type FAQ struct {
+	ID        int64     `json:"id"`
+	Question  string    `json:"question"`
+	Answer    string    `json:"answer"`
+	IsActive  bool      `json:"is_active"`
+	SortOrder int64     `json:"sort_order"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+func (FAQ) TableName() string {
+	return "faqs"
+}
+
+func DefaultTestimonials() []Testimonial {
+	return []Testimonial{
+		{
+			AuthorName: "Ibu Rina Kusuma",
+			AuthorRole: "Wali Murid — English for Kids",
+			Quote:      "Anak saya dulu pemalu kalau diminta bicara bahasa Inggris. Setelah ikut kelas kelompok kecil bersama Miss Nadia, sekarang berani bercerita dan laporan perkembangannya mudah dipantau dari portal wali.",
+			Rating:     5,
+			IsActive:   true,
+			SortOrder:  1,
+		},
+		{
+			AuthorName: "Dimas Anggara",
+			AuthorRole: "Mahasiswa — General English & Speaking",
+			Quote:      "Jadwal malamnya cocok untuk kuliah sambil magang. Materi dan rekaman kelas selalu tersedia rapi, jadi gampang mengulang topik sebelum sesi berikutnya.",
+			Rating:     5,
+			IsActive:   true,
+			SortOrder:  2,
+		},
+		{
+			AuthorName: "Nadia Permata",
+			AuthorRole: "Profesional — TOEFL / IELTS Prep",
+			Quote:      "Skor simulasi IELTS saya naik 1,5 band dalam satu paket 20 pertemuan. Evaluasi speaking dan writing dari guru sangat detail dan langsung bisa dipraktikkan.",
+			Rating:     5,
+			IsActive:   true,
+			SortOrder:  3,
+		},
+	}
+}
+
+func DefaultFAQs() []FAQ {
+	return []FAQ{
+		{
+			Question:  "Bagaimana sistem hitungan paket per pertemuan di Tiara Course?",
+			Answer:    "Anda bisa mulai dari kelas uji coba 1x pertemuan atau langsung mengambil paket 20x pertemuan dengan harga lebih hemat. Kuota sesi hanya berkurang saat pertemuan dilaksanakan dan tercatat di portal.",
+			IsActive:  true,
+			SortOrder: 1,
+		},
+		{
+			Question:  "Apakah orang tua bisa memantau kehadiran dan perkembangan anak?",
+			Answer:    "Ya. Saat mendaftar, cukup centang opsi Data Wali Murid. Orang tua akan mendapatkan akun Portal Wali Murid untuk melihat jadwal, sisa pertemuan, laporan perkembangan dari guru, serta riwayat pembayaran.",
+			IsActive:  true,
+			SortOrder: 2,
+		},
+		{
+			Question:  "Bagaimana jika belum yakin dengan level bahasa Inggris saat ini?",
+			Answer:    "Anda dapat mengerjakan Placement Test singkat (8 soal) langsung dari halaman pendaftaran untuk mendapatkan rekomendasi level otomatis, atau biarkan tim pengajar kami menyesuaikan setelah sesi pertama.",
+			IsActive:  true,
+			SortOrder: 3,
+		},
+		{
+			Question:  "Aplikasi apa yang digunakan untuk kelas online?",
+			Answer:    "Seluruh kelas berlangsung live interaktif melalui Zoom Meeting atau Google Meet. Tautan ruang kelas dan passcode dapat diakses langsung dari Portal Murid setelah pendaftaran disetujui.",
+			IsActive:  true,
+			SortOrder: 4,
+		},
+	}
+}

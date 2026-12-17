@@ -2,14 +2,16 @@ export interface User {
     id: number;
     name: string;
     email: string;
-    role: 'admin' | 'student' | 'guardian';
+    role: 'admin' | 'teacher' | 'student' | 'guardian';
     phone: string | null;
     guardian_id: number | null;
+    classes_count?: number;
 }
 
 export interface CourseClass {
     id: number;
     program_id: number;
+    teacher_id: number | null;
     name: string;
     instructor_name: string;
     schedule_days: string;
@@ -21,6 +23,7 @@ export interface CourseClass {
     is_active: boolean;
     enrollments_count?: number;
     program?: Program;
+    teacher?: User;
 }
 
 export interface Program {
@@ -47,6 +50,7 @@ export interface Registration {
     student_birth_date: string | null;
     school_or_occupation: string | null;
     english_level: string;
+    placement_score: number | null;
     notes: string | null;
     has_guardian: boolean;
     guardian_name: string | null;
@@ -59,19 +63,99 @@ export interface Registration {
     course_class?: CourseClass;
 }
 
+export interface Attendance {
+    id: number;
+    class_session_id: number;
+    enrollment_id: number;
+    student_id: number;
+    status: 'present' | 'excused' | 'absent';
+    score?: number | null;
+    graded_at?: string | null;
+    notes: string | null;
+    student?: User;
+}
+
+export interface ClassSession {
+    id: number;
+    course_class_id: number;
+    teacher_id: number | null;
+    session_number: number;
+    session_date: string;
+    topic: string;
+    notes: string | null;
+    attendances?: Attendance[];
+}
+
+export interface LearningMaterial {
+    id: number;
+    course_class_id: number;
+    teacher_id: number | null;
+    title: string;
+    category: 'module' | 'assignment' | 'recording' | 'reference';
+    description: string | null;
+    resource_url: string | null;
+    file_path: string | null;
+    file_name: string | null;
+    file_url?: string;
+    class_name?: string;
+    created_at: string;
+}
+
+export interface ProgressReport {
+    id: number;
+    course_class_id: number;
+    enrollment_id: number;
+    student_id: number;
+    teacher_id: number | null;
+    report_date: string;
+    title: string;
+    speaking_score: number;
+    listening_score: number;
+    grammar_score: number;
+    vocabulary_score: number;
+    summary: string;
+    recommendations: string | null;
+    student?: User;
+    teacher?: User;
+    course_class?: CourseClass;
+}
+
 export interface Enrollment {
     id: number;
     student_id: number;
     course_class_id: number;
+    sessions_quota: number;
     status: 'active' | 'completed' | 'dropped';
+    final_score?: number | null;
+    final_grade?: string | null;
+    final_notes?: string | null;
+    final_graded_at?: string | null;
     enrolled_at: string;
     course_class?: CourseClass;
+    used_sessions?: number;
+    remaining_sessions?: number;
+    present_count?: number;
+    excused_count?: number;
+    absent_count?: number;
+    average_score?: number | null;
+    graded_count?: number;
+    recent_attendances?: {
+        id: number;
+        session_number: number;
+        session_date: string;
+        topic: string;
+        status: 'present' | 'excused' | 'absent';
+        score?: number | null;
+        notes: string | null;
+    }[];
 }
 
 export interface Invoice {
     id: number;
     invoice_number: string;
     student_id: number;
+    enrollment_id?: number | null;
+    sessions_added?: number;
     title: string;
     amount: number;
     due_date: string | null;
@@ -81,7 +165,39 @@ export interface Invoice {
     payment_notes: string | null;
     paid_at: string | null;
     verified_at: string | null;
+    created_at?: string;
     student?: User;
+    enrollment?: Enrollment;
+}
+
+export interface PaymentMethod {
+    id: number;
+    bank_name: string;
+    account_name: string;
+    account_number: string;
+    instructions: string | null;
+    qris_image_path: string | null;
+    qris_image_url?: string;
+    is_active: boolean;
+    sort_order: number;
+}
+
+export interface Testimonial {
+    id: number;
+    author_name: string;
+    author_role: string;
+    quote: string;
+    rating: number;
+    is_active: boolean;
+    sort_order: number;
+}
+
+export interface FAQ {
+    id: number;
+    question: string;
+    answer: string;
+    is_active: boolean;
+    sort_order: number;
 }
 
 export interface LandingContent {
@@ -121,6 +237,9 @@ export interface SharedPageProps {
     adminCounts?: {
         pendingRegistrations: number;
         pendingInvoices: number;
+    };
+    teacherCounts?: {
+        pendingGrades: number;
     };
     flash?: {
         toast?: string;

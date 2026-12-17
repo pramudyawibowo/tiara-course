@@ -2,6 +2,7 @@ package seeders
 
 import (
 	"context"
+	"time"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/date"
@@ -16,17 +17,17 @@ var All = []laravel.Seeder{
 }
 
 func database(ctx context.Context) error {
-	existingAdmin, err := model.Query[models.User]().WhereEq("email", "admin@tiaracourse.test").First(ctx)
-	if err == nil && existingAdmin.ID > 0 {
-		return nil
-	}
-
 	pw, err := hash.Make(ctx, "password")
 	if err != nil {
 		return err
 	}
-
 	now := date.Now(ctx)
+
+	existingAdmin, err := model.Query[models.User]().WhereEq("email", "admin@tiaracourse.test").First(ctx)
+	if err == nil && existingAdmin.ID > 0 {
+		return seedUpgradeDefaults(ctx, pw, now)
+	}
+
 	admin := models.User{
 		Name:            "Admin Tiara Course",
 		Email:           "admin@tiaracourse.test",
@@ -36,6 +37,18 @@ func database(ctx context.Context) error {
 		Password:        pw,
 	}
 	if err := model.Create(ctx, &admin); err != nil {
+		return err
+	}
+
+	teacher := models.User{
+		Name:            "Miss Nadia",
+		Email:           "guru@tiaracourse.test",
+		Role:            models.RoleTeacher,
+		Phone:           new("081400000004"),
+		EmailVerifiedAt: &now,
+		Password:        pw,
+	}
+	if err := model.Create(ctx, &teacher); err != nil {
 		return err
 	}
 
@@ -112,8 +125,9 @@ func database(ctx context.Context) error {
 	classes := []models.CourseClass{
 		{
 			ProgramID:       programs[1].ID,
+			TeacherID:       &teacher.ID,
 			Name:            "Kids A – Sore",
-			InstructorName:  "Miss Nadia",
+			InstructorName:  teacher.Name,
 			ScheduleDays:    "Senin & Rabu",
 			ScheduleTime:    "15:30 - 17:00 WIB",
 			MeetingPlatform: "Zoom Meeting",
@@ -124,8 +138,9 @@ func database(ctx context.Context) error {
 		},
 		{
 			ProgramID:       programs[2].ID,
+			TeacherID:       &teacher.ID,
 			Name:            "General B – Malam",
-			InstructorName:  "Mr. Reza",
+			InstructorName:  teacher.Name,
 			ScheduleDays:    "Selasa & Kamis",
 			ScheduleTime:    "19:00 - 20:30 WIB",
 			MeetingPlatform: "Google Meet",
@@ -164,6 +179,7 @@ func database(ctx context.Context) error {
 		StudentBirthDate:   new("2015-05-14"),
 		SchoolOrOccupation: new("SDN 01 Menteng"),
 		EnglishLevel:       "Beginner",
+		PlacementScore:     new(int64(62)),
 		HasGuardian:        true,
 		GuardianName:       &guardian.Name,
 		GuardianEmail:      &guardian.Email,
@@ -181,6 +197,7 @@ func database(ctx context.Context) error {
 		StudentID:      student.ID,
 		CourseClassID:  classes[0].ID,
 		RegistrationID: &reg.ID,
+		SessionsQuota:  programs[1].SessionsCount,
 		Status:         models.EnrollmentActive,
 		EnrolledAt:     now,
 	}
@@ -188,10 +205,102 @@ func database(ctx context.Context) error {
 		return err
 	}
 
+	session1 := models.ClassSession{
+		CourseClassID: classes[0].ID,
+		TeacherID:     &teacher.ID,
+		SessionNumber: 1,
+		SessionDate:   now.AddDate(0, 0, -4).Format("2006-01-02"),
+		Topic:         "Unit 1: Greetings, Self-Introduction & Phonics A–F",
+		Notes:         new("Murid sangat antusias memperkenalkan diri secara bergantian."),
+	}
+	if err := model.Create(ctx, &session1); err != nil {
+		return err
+	}
+
+	session2 := models.ClassSession{
+		CourseClassID: classes[0].ID,
+		TeacherID:     &teacher.ID,
+		SessionNumber: 2,
+		SessionDate:   now.AddDate(0, 0, -2).Format("2006-01-02"),
+		Topic:         "Unit 2: Daily Routines & Simple Present Verbs",
+		Notes:         new("Latihan dialog pendek berpasangan dan kuis kosakata."),
+	}
+	if err := model.Create(ctx, &session2); err != nil {
+		return err
+	}
+
+	gradedAt := now.AddDate(0, 0, -4)
+	attendances := []models.Attendance{
+		{
+			ClassSessionID: session1.ID,
+			EnrollmentID:   enrollment.ID,
+			StudentID:      student.ID,
+			Status:         models.AttendancePresent,
+			Score:          new(int64(88)),
+			GradedAt:       &gradedAt,
+			Notes:          new("Aktif menjawab dan pelafalan mulai percaya diri."),
+		},
+		{
+			ClassSessionID: session2.ID,
+			EnrollmentID:   enrollment.ID,
+			StudentID:      student.ID,
+			Status:         models.AttendancePresent,
+			Notes:          new("Mampu menyusun 5 kalimat rutinitas harian dengan tepat."),
+		},
+	}
+	for i := range attendances {
+		if err := model.Create(ctx, &attendances[i]); err != nil {
+			return err
+		}
+	}
+
+	materials := []models.LearningMaterial{
+		{
+			CourseClassID: classes[0].ID,
+			TeacherID:     &teacher.ID,
+			Title:         "Modul Unit 1–2: Greetings & Daily Routines",
+			Category:      models.MaterialModule,
+			Description:   new("Ringkasan kosakata dan lembar latihan percakapan untuk latihan di rumah."),
+			ResourceURL:   new("https://drive.google.com/"),
+		},
+		{
+			CourseClassID: classes[0].ID,
+			TeacherID:     &teacher.ID,
+			Title:         "Latihan Speaking Minggu 1 (Audio & Prompt)",
+			Category:      models.MaterialAssignment,
+			Description:   new("Latih membaca 5 kalimat perkenalan diri dengan suara lantang sebelum kelas berikutnya."),
+			ResourceURL:   new("https://quizlet.com/"),
+		},
+	}
+	for i := range materials {
+		if err := model.Create(ctx, &materials[i]); err != nil {
+			return err
+		}
+	}
+
+	report := models.ProgressReport{
+		CourseClassID:   classes[0].ID,
+		EnrollmentID:    enrollment.ID,
+		StudentID:       student.ID,
+		TeacherID:       &teacher.ID,
+		ReportDate:      now.Format("2006-01-02"),
+		Title:           "Evaluasi Awal (Pertemuan 1–2)",
+		SpeakingScore:   4,
+		ListeningScore:  4,
+		GrammarScore:    3,
+		VocabularyScore: 4,
+		Summary:         "Bima cepat menangkap kosakata baru dan mulai berani berbicara dalam kalimat utuh saat sesi tanya jawab.",
+		Recommendations: new("Biasakan mendengarkan cerita pendek berbahasa Inggris 10 menit sehari untuk melatih intonasi."),
+	}
+	if err := model.Create(ctx, &report); err != nil {
+		return err
+	}
+
 	invoice := models.Invoice{
 		InvoiceNumber:  "INV-2026-0001",
 		StudentID:      student.ID,
 		RegistrationID: &reg.ID,
+		EnrollmentID:   &enrollment.ID,
 		Title:          "Biaya Paket (20x Pertemuan) – English for Kids (Reguler)",
 		Amount:         programs[1].Fee,
 		DueDate:        new(now.AddDate(0, 0, 7).Format("2006-01-02")),
@@ -201,6 +310,111 @@ func database(ctx context.Context) error {
 		return err
 	}
 
+	methods := []models.PaymentMethod{
+		{
+			BankName:      "Bank BCA",
+			AccountName:   "Tiara Course English Academy",
+			AccountNumber: "1234567890",
+			Instructions:  new("Cantumkan nomor tagihan pada berita transfer agar verifikasi lebih cepat."),
+			IsActive:      true,
+			SortOrder:     1,
+		},
+		{
+			BankName:      "Bank Mandiri",
+			AccountName:   "Tiara Course English Academy",
+			AccountNumber: "1370009876543",
+			Instructions:  new("Transfer via Livin' atau ATM lalu unggah foto bukti di Portal Murid/Wali."),
+			IsActive:      true,
+			SortOrder:     2,
+		},
+	}
+	for i := range methods {
+		if err := model.Create(ctx, &methods[i]); err != nil {
+			return err
+		}
+	}
+
+	for _, item := range models.DefaultTestimonials() {
+		if err := model.Create(ctx, &item); err != nil {
+			return err
+		}
+	}
+
+	for _, item := range models.DefaultFAQs() {
+		if err := model.Create(ctx, &item); err != nil {
+			return err
+		}
+	}
+
 	landing := models.DefaultLandingContent()
 	return model.Create(ctx, &landing)
+}
+
+func seedUpgradeDefaults(ctx context.Context, pw string, now time.Time) error {
+	teacher, err := model.Query[models.User]().WhereEq("email", "guru@tiaracourse.test").First(ctx)
+	if err != nil {
+		teacher = models.User{
+			Name:            "Miss Nadia",
+			Email:           "guru@tiaracourse.test",
+			Role:            models.RoleTeacher,
+			Phone:           new("081400000004"),
+			EmailVerifiedAt: &now,
+			Password:        pw,
+		}
+		if err := model.Create(ctx, &teacher); err != nil {
+			return err
+		}
+
+		unassigned, err := model.Query[models.CourseClass]().WhereNull("teacher_id").OrderBy("id").Limit(2).Get(ctx)
+		if err == nil {
+			for i := range unassigned {
+				unassigned[i].TeacherID = &teacher.ID
+				_ = model.Save(ctx, &unassigned[i])
+			}
+		}
+	}
+
+	if count, err := model.Query[models.PaymentMethod]().Count(ctx); err == nil && count == 0 {
+		methods := []models.PaymentMethod{
+			{
+				BankName:      "Bank BCA",
+				AccountName:   "Tiara Course English Academy",
+				AccountNumber: "1234567890",
+				Instructions:  new("Cantumkan nomor tagihan pada berita transfer agar verifikasi lebih cepat."),
+				IsActive:      true,
+				SortOrder:     1,
+			},
+			{
+				BankName:      "Bank Mandiri",
+				AccountName:   "Tiara Course English Academy",
+				AccountNumber: "1370009876543",
+				Instructions:  new("Transfer via Livin' atau ATM lalu unggah foto bukti di Portal Murid/Wali."),
+				IsActive:      true,
+				SortOrder:     2,
+			},
+		}
+		for i := range methods {
+			if err := model.Create(ctx, &methods[i]); err != nil {
+				return err
+			}
+		}
+	}
+
+	if count, err := model.Query[models.Testimonial]().Count(ctx); err == nil && count == 0 {
+		for _, item := range models.DefaultTestimonials() {
+			if err := model.Create(ctx, &item); err != nil {
+				return err
+			}
+		}
+	}
+
+	if count, err := model.Query[models.FAQ]().Count(ctx); err == nil && count == 0 {
+		for _, item := range models.DefaultFAQs() {
+			if err := model.Create(ctx, &item); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
 }

@@ -1,6 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, ExternalLink, Pencil, Plus, Trash2, Users, Video, X } from 'lucide-react';
+import { BookOpen, ExternalLink, GraduationCap, Pencil, Plus, Trash2, Users, Video, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { NumericFormat } from 'react-number-format';
 import AdminGuide from '../../../components/AdminGuide';
@@ -8,7 +8,7 @@ import AppLayout from '../../../components/AppLayout';
 import ConfirmModal from '../../../components/ConfirmModal';
 import Select from '../../../components/Select';
 import type { SelectOption } from '../../../components/Select';
-import type { CourseClass, Program } from '../../../types/course';
+import type { CourseClass, Program, User } from '../../../types/course';
 import { formatRupiah } from '../../../types/course';
 
 const BASE_SESSION_RATE = 50000;
@@ -40,9 +40,10 @@ const platformOptions: SelectOption<string>[] = [
 
 interface ProgramsIndexProps {
     programs: Program[];
+    teachers: User[];
 }
 
-export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
+export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps) {
     const [feeOverridden, setFeeOverridden] = useState(false);
     const [classProgramFilter, setClassProgramFilter] = useState<string>('all');
 
@@ -67,6 +68,7 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
 
     const classForm = useForm({
         program_id: programs[0]?.id ?? 0,
+        teacher_id: '' as string,
         name: '',
         instructor_name: '',
         schedule_days: '',
@@ -89,6 +91,7 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
 
     const editClassForm = useForm({
         program_id: 0,
+        teacher_id: '' as string,
         name: '',
         instructor_name: '',
         schedule_days: '',
@@ -139,6 +142,25 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
         [programs],
     );
 
+    const teacherOptions = useMemo<SelectOption<string>[]>(
+        () => [
+            {
+                value: '',
+                label: 'Belum ditautkan ke akun Guru',
+                description: 'Nama pengajar diisi manual; belum muncul di Portal Guru.',
+                icon: <GraduationCap className="h-3.5 w-3.5" />,
+            },
+            ...teachers.map((t) => ({
+                value: String(t.id),
+                label: t.name,
+                description: t.email,
+                badge: 'Guru',
+                icon: <GraduationCap className="h-3.5 w-3.5" />,
+            })),
+        ],
+        [teachers],
+    );
+
     const filterProgramOptions = useMemo<SelectOption<string>[]>(
         () => [
             { value: 'all', label: 'Semua Program' },
@@ -184,6 +206,7 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
         editClassForm.clearErrors();
         editClassForm.setData({
             program_id: cls.program_id,
+            teacher_id: cls.teacher_id ? String(cls.teacher_id) : '',
             name: cls.name,
             instructor_name: cls.instructor_name,
             schedule_days: cls.schedule_days,
@@ -223,13 +246,22 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
         classForm.transform((data) => ({
             ...data,
             program_id: Number(data.program_id),
+            teacher_id: data.teacher_id ? Number(data.teacher_id) : null,
             capacity: Number(data.capacity),
             meeting_link: data.meeting_link.trim() || null,
         }));
         classForm.post('/admin/classes', {
             preserveScroll: true,
             onSuccess: () =>
-                classForm.reset('name', 'instructor_name', 'schedule_days', 'schedule_time', 'meeting_link', 'room'),
+                classForm.reset(
+                    'teacher_id',
+                    'name',
+                    'instructor_name',
+                    'schedule_days',
+                    'schedule_time',
+                    'meeting_link',
+                    'room',
+                ),
         });
     }
 
@@ -239,6 +271,7 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
         editClassForm.transform((data) => ({
             ...data,
             program_id: Number(data.program_id),
+            teacher_id: data.teacher_id ? Number(data.teacher_id) : null,
             capacity: Number(data.capacity),
             meeting_link: data.meeting_link.trim() || null,
         }));
@@ -542,9 +575,35 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
                                 )}
                             </div>
 
+                            <div className="sm:col-span-2">
+                                <label htmlFor="new_class_teacher" className={labelClass}>
+                                    Akun Guru Pengampu (Portal Guru)
+                                </label>
+                                <Select
+                                    id="new_class_teacher"
+                                    className="mt-1"
+                                    value={classForm.data.teacher_id}
+                                    options={teacherOptions}
+                                    invalid={Boolean(classForm.errors.teacher_id)}
+                                    onChange={(val) => {
+                                        const selected = teachers.find((t) => String(t.id) === val);
+                                        classForm.setData((prev) => ({
+                                            ...prev,
+                                            teacher_id: val,
+                                            instructor_name: selected ? selected.name : prev.instructor_name,
+                                        }));
+                                    }}
+                                />
+                                {classForm.errors.teacher_id && (
+                                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                                        {classForm.errors.teacher_id}
+                                    </p>
+                                )}
+                            </div>
+
                             <div>
                                 <label htmlFor="new_class_instructor" className={labelClass}>
-                                    Pengajar *
+                                    Nama Tampilan Pengajar *
                                 </label>
                                 <input
                                     id="new_class_instructor"
@@ -887,7 +946,17 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
                                                         </div>
                                                     </td>
                                                     <td className="px-4 py-3.5 text-xs font-medium text-stone-700 dark:text-stone-300">
-                                                        {cls.instructor_name}
+                                                        <div>{cls.instructor_name}</div>
+                                                        {cls.teacher ? (
+                                                            <span className="mt-0.5 inline-flex items-center gap-1 rounded-md bg-forest-50 px-1.5 py-0.5 text-[10px] font-semibold text-forest-800 dark:bg-forest-950/70 dark:text-forest-300">
+                                                                <GraduationCap className="h-3 w-3" />
+                                                                {cls.teacher.email}
+                                                            </span>
+                                                        ) : (
+                                                            <span className="text-[10px] text-stone-400">
+                                                                Belum tertaut akun Guru
+                                                            </span>
+                                                        )}
                                                     </td>
                                                     <td className="px-4 py-3.5 text-xs text-stone-600 dark:text-stone-400">
                                                         <div className="font-medium text-ink dark:text-stone-200">
@@ -1198,8 +1267,27 @@ export default function ProgramsIndex({ programs }: ProgramsIndexProps) {
                                         <p className="mt-1 text-xs text-rose-600">{editClassForm.errors.name}</p>
                                     )}
                                 </div>
+                                <div className="sm:col-span-2">
+                                    <label className={labelClass}>Akun Guru Pengampu</label>
+                                    <Select
+                                        className="mt-1"
+                                        value={editClassForm.data.teacher_id}
+                                        options={teacherOptions}
+                                        onChange={(val) => {
+                                            const selected = teachers.find((t) => String(t.id) === val);
+                                            editClassForm.setData((prev) => ({
+                                                ...prev,
+                                                teacher_id: val,
+                                                instructor_name: selected ? selected.name : prev.instructor_name,
+                                            }));
+                                        }}
+                                    />
+                                    {editClassForm.errors.teacher_id && (
+                                        <p className="mt-1 text-xs text-rose-600">{editClassForm.errors.teacher_id}</p>
+                                    )}
+                                </div>
                                 <div>
-                                    <label className={labelClass}>Pengajar *</label>
+                                    <label className={labelClass}>Nama Tampilan Pengajar *</label>
                                     <input
                                         type="text"
                                         required

@@ -1,34 +1,274 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<p align="center">
+  <img src="public/images/logo.png" width="112" alt="Tiara Course Logo">
+</p>
 
-## About Laravel
+<h1 align="center">Tiara Course</h1>
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+<p align="center">
+  Platform manajemen kursus bahasa Inggris online interaktif berbasis <strong>Laravel for Go</strong>, <strong>Inertia v3</strong>, <strong>React 19</strong>, <strong>TypeScript</strong>, dan <strong>Tailwind CSS v4</strong>.
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Ringkasan
 
-## Learning Laravel
+**Tiara Course** adalah aplikasi web full-stack untuk mengelola operasional lembaga kursus bahasa Inggris online (via Zoom & Google Meet) secara menyeluruh—mulai dari halaman publik & placement test gratis, pendaftaran online dengan opsional wali murid, manajemen program/kelas/tagihan oleh Admin, portal akademik & penilaian oleh Guru, hingga pantauan progres belajar dan kuitansi pembayaran oleh Murid serta Wali Murid.
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+---
 
-## Code of Conduct
+## Fitur Utama
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Halaman Publik & SEO
+- **Landing Page Dinamis (`/`)**: Konten hero, statistik, profil lembaga, katalog program aktif, jadwal kelas, testimoni alumni, FAQ, serta tombol konsultasi WhatsApp yang dapat diubah langsung dari CMS Admin.
+- **Placement Test Gratis (`/placement-test`)**: Tes penentuan level bahasa Inggris interaktif (Beginner, Elementary, Intermediate, Advanced) yang langsung terhubung ke formulir pendaftaran.
+- **Pendaftaran Online (`/register`) & Cek Status (`/register/status`)**: Pendaftaran mandiri atau dengan Wali Murid menggunakan kode registrasi unik (`TC-YYYY-XXXX`).
+- **Server-Side SEO**: Metadata `<head>`, Open Graph, Twitter Card, canonical URL, JSON-LD (`EducationalOrganization`, `Course`, `FAQPage`, `WebPage`, `BreadcrumbList`), `robots.txt` dinamis, `sitemap.xml` dinamis, `noindex` otomatis pada halaman privat/auth, serta PWA `site.webmanifest`.
 
-## Security Vulnerabilities
+### Sistem 4 Peran (Role-Based Access Control)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Role | Panel Utama | Kewenangan Utama |
+| :--- | :--- | :--- |
+| **Admin** *(Role Tertinggi)* | `/admin` | Manajemen pengguna (Admin, Guru, Murid, Wali Murid), program & kelas, persetujuan pendaftaran, penerbitan & verifikasi tagihan (termasuk tagihan perpanjangan kuota), rekening Bank/QRIS, CMS Landing/Testimoni/FAQ, ekspor CSV, serta **Supervisi Akademik** penuh di `/teacher`. |
+| **Guru** | `/teacher` | Mengelola kelas yang diampu, memperbarui link meeting Zoom/GMeet, mencatat pertemuan & presensi (`Hadir`/`Izin`/`Alpa`), menginput **nilai per pertemuan** (`0–100`) & **nilai akhir paket**, menerima **alert otomatis** jika ada sesi/paket yang belum dinilai, mengunggah materi ajar, dan menulis rapor perkembangan (Speaking, Listening, Reading, Writing). |
+| **Murid** | `/dashboard` | Melihat jadwal kelas & link meeting, sisa kuota pertemuan, riwayat presensi & nilai sesi, nilai akhir paket, materi pembelajaran, rapor guru, unggah bukti transfer, dan cetak kuitansi pembayaran (`/invoices/{id}`). |
+| **Wali Murid** | `/dashboard` | Memantau seluruh data belajar, kehadiran, nilai, rapor perkembangan, materi, serta tagihan & bukti pembayaran milik anak-anak yang terhubung. |
 
-## License
+### Fitur Pendukung
+- **Buku Pedoman Per Role (`/guide`)**: Panduan penggunaan aplikasi interaktif yang otomatis menyesuaikan peran pengguna (dapat dicetak/PDF).
+- **Akun & Keamanan**: Ubah profil & password (`/settings/profile`), lupa & reset password via email (`/forgot-password`), rate limiting pada form login/registrasi/reset password, serta dukungan HTTPS reverse proxy (`TRUSTED_PROXIES`).
+- **Antrean Email & Penjadwalan**: Pengiriman email persetujuan pendaftaran, verifikasi pembayaran, dan pengingat tagihan jatuh tempo harian (`08:00`) melalui queue worker & scheduler.
 
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Tech Stack
+
+- **Backend**: Go `1.27`, [Laravel for Go (`go.laravel.com v0.2.0`)](https://laravel.com/go/docs)
+- **Frontend**: React `19`, TypeScript `5.9`, Inertia.js v3 (`@inertiajs/react ^3.8`), Tailwind CSS v4, Framer Motion, Lucide React
+- **Build Tool**: Vite Plus (`vite-plus`)
+- **Database**: PostgreSQL (utama, session, cache, queue)
+- **Cache & Queue (Produksi)**: Redis 7
+- **Container**: Multi-stage Docker (`linux/amd64`, `linux/arm64`) + GitHub Container Registry (`.github/workflows/ghcr.yml`)
+
+---
+
+## Struktur Proyek
+
+```text
+.
+├── bootstrap/          # Konfigurasi app, middleware, trusted proxies, shared Inertia props, SEO head
+├── commands/           # Console command & schedule (termasuk pengingat tagihan harian)
+├── database/
+│   ├── factories/      # Factory model untuk pengujian
+│   ├── migrations/     # 10 migrasi schema PostgreSQL (forward-only)
+│   └── seeders/        # Seeder data demo (akun 4 role, program, kelas, sesi, materi, CMS)
+├── handlers/           # Handler HTTP terorganisir per domain (admin, teacher, dashboard, sessions, seo, dll.)
+├── jobs/               # Queued job (SendDueInvoiceReminders)
+├── mails/              # Template & mailer notifikasi email
+├── middleware/         # Middleware otorisasi role (RequireAdmin, RequireTeacher) & UpgradeHTTPSRedirects
+├── models/             # Model database & policy otorisasi
+├── public/             # Aset statis, logo, favicon, site.webmanifest, dan output build Vite
+├── resources/
+│   ├── css/            # Konfigurasi Tailwind CSS v4 & tema warna
+│   ├── js/             # Halaman Inertia React, komponen UI, dan tipe TypeScript
+│   └── views/          # Root template HTML (app.html)
+├── routes/             # Definisi route web, API, dan broadcast channels
+├── services/           # Application services
+└── tests/feature/      # Feature test HTTP, Inertia, auth, proxy, grading, dan SEO
+```
+
+---
+
+## Prasyarat Pengembangan Lokal
+
+- **Go** `1.27+`
+- **Node.js** `22.18+` / `24+` dan `npm`
+- **PostgreSQL** `16+` / `17+`
+- **Redis** *(opsional untuk lokal; bisa memakai driver `database` atau `memory`)*
+
+---
+
+## Instalasi & Menjalankan Secara Lokal
+
+### 1. Clone dan Siapkan Environment
+
+```bash
+git clone <url-repositori>
+cd tiara-course
+cp .env.example .env
+```
+
+Sesuaikan nilai di `.env`, minimal `DATABASE_URL` dan `APP_URL`:
+
+```ini
+APP_NAME="Tiara Course"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+
+DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/tiara_course?sslmode=disable
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+MAIL_MAILER=log
+```
+
+### 2. Install Dependensi & Generate `APP_KEY`
+
+```bash
+go mod download
+npm install
+go run . key:generate
+```
+
+### 3. Migrasi & Seed Database
+
+Pastikan database PostgreSQL (`tiara_course`) sudah dibuat, lalu jalankan:
+
+```bash
+go run . migrate
+go run . db:seed
+```
+
+> Untuk reset total database lokal sekaligus seed ulang:
+> ```bash
+> go run . migrate:fresh --seed
+> ```
+
+### 4. Jalankan Mode Development
+
+```bash
+npm run dev
+```
+
+Perintah di atas menjalankan tiga proses secara bersamaan:
+- **Go web server** (hot-reload via Air) di `http://localhost:8000`
+- **Queue worker** (`queue:work`)
+- **Vite dev server** (`vp dev`)
+
+Atau jalankan build produksi secara lokal:
+
+```bash
+npm run build
+go run .
+```
+
+---
+
+## Akun Demo (Hasil Seeder)
+
+Setelah menjalankan `go run . db:seed`, akun berikut tersedia untuk pengujian (password semua akun: **`password`**):
+
+| Peran | Email | Panel Tujuan |
+| :--- | :--- | :--- |
+| **Admin** | `admin@tiaracourse.test` | `/admin` (dan `/teacher` untuk supervisi) |
+| **Guru** | `guru@tiaracourse.test` | `/teacher` |
+| **Murid** | `murid@tiaracourse.test` | `/dashboard` |
+| **Wali Murid** | `wali@tiaracourse.test` | `/dashboard` |
+
+---
+
+## Deployment Produksi (Docker Compose)
+
+Repositori sudah menyediakan [`Dockerfile`](Dockerfile) multi-stage dan [`docker-compose.yml`](docker-compose.yml) berisi service `postgres`, `redis`, `migrate`, `app`, dan `queue`.
+
+### 1. Siapkan `.env` Produksi
+
+```ini
+APP_NAME="Tiara Course"
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:ISI_DENGAN_HASIL_KEY_GENERATE
+APP_URL=https://domain-anda.com
+APP_PORT=8000
+
+# Opsional: kosongkan untuk default jaringan private/Docker/localhost,
+# atau isi "*" / daftar CIDR jika di belakang CDN/load balancer publik.
+TRUSTED_PROXIES=
+
+POSTGRES_DB=tiara_course
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=ganti-password-kuat
+
+MAIL_MAILER=resend
+MAIL_FROM_ADDRESS=no-reply@domain-anda.com
+RESEND_API_KEY=re_xxxxxxxxx
+```
+
+### 2. Jalankan Container
+
+```bash
+# Menarik image terbaru dari GHCR (atau gunakan --build untuk build lokal)
+docker compose pull
+docker compose up -d
+```
+
+Untuk mengisi data awal (opsional, jalankan sekali pada instalasi baru):
+
+```bash
+docker compose exec app ./app db:seed --force
+```
+
+### 3. Konfigurasi Reverse Proxy (HTTPS)
+
+Aplikasi berjalan di port `8000` (`http://127.0.0.1:8000`). Jika menggunakan Nginx/Caddy/Traefik untuk terminasi TLS:
+- Pastikan `APP_URL` di `.env` menggunakan `https://` (misalnya `APP_URL=https://domain-anda.com`).
+- Teruskan header standar proxy (`Host`, `X-Real-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`):
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+- Secara bawaan aplikasi sudah memercayai proxy dari jaringan loopback & private (`127.0.0.0/8`, `::1/128`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`, `fc00::/7`). Jika proxy berada di luar rentang tersebut, set `TRUSTED_PROXIES=*` atau CIDR proxy Anda di `.env`.
+
+### 4. Penjadwalan (Cron Scheduler)
+
+Untuk menjalankan pengingat tagihan jatuh tempo harian (`08:00`), tambahkan cron di host:
+
+```cron
+* * * * * docker compose -f /path/ke/tiara-course/docker-compose.yml exec -T app ./app schedule:run >> /dev/null 2>&1
+```
+
+Health check aplikasi tersedia di endpoint `GET /up`.
+
+---
+
+## Pengujian & Pemeriksaan Kualitas
+
+### Backend (Go)
+
+```bash
+gofmt -w .
+go vet ./...
+DATABASE_URL="postgres://postgres:postgres@127.0.0.1:5432/tiara_course" go test -v ./...
+```
+
+### Frontend (TypeScript, Lint, Format & Build)
+
+```bash
+npm run check         # Cek format & lint (Vite Plus)
+npm run check:fix     # Perbaiki format & lint otomatis
+npm run types:check   # Typecheck TypeScript (tsc --noEmit)
+npm run build         # Build aset produksi ke public/build/
+```
+
+### Perintah CLI Aplikasi yang Berguna
+
+```bash
+go run . list            # Daftar seluruh perintah CLI
+go run . route:list      # Daftar seluruh route HTTP
+go run . migrate:status  # Status migrasi database
+go run . queue:work      # Jalankan worker antrean
+go run . schedule:run    # Jalankan tugas terjadwal yang jatuh tempo
+```
+
+---
+
+## Lisensi
+
+Proyek ini menggunakan lisensi [MIT](LICENSE.md).

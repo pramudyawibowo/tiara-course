@@ -1,6 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
 import { Eye, EyeOff, KeyRound } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import AppLayout from '../../components/AppLayout';
 import BrandLogo from '../../components/BrandLogo';
 
@@ -14,6 +14,7 @@ const demoAccounts = [
 export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
     const [networkError, setNetworkError] = useState<string | null>(null);
+    const passwordInputRef = useRef<HTMLInputElement>(null);
 
     const form = useForm({
         email: '',
@@ -33,11 +34,8 @@ export default function Login() {
     }
 
     function fillDemo(email: string) {
-        form.setData((prev) => ({
-            ...prev,
-            email,
-            password: 'password',
-        }));
+        form.setData('email', email);
+        passwordInputRef.current?.focus();
     }
 
     return (
@@ -104,6 +102,7 @@ export default function Login() {
                             </div>
                             <div className="relative mt-1.5">
                                 <input
+                                    ref={passwordInputRef}
                                     id="password"
                                     name="password"
                                     type={showPassword ? 'text' : 'password'}
@@ -150,10 +149,10 @@ export default function Login() {
                     <div className="mt-6 rounded-xl border border-stone-200 bg-paper p-4 text-xs text-stone-600 dark:border-stone-800 dark:bg-ink-dark dark:text-stone-400">
                         <div className="flex items-center gap-1.5 font-semibold text-ink dark:text-stone-200">
                             <KeyRound className="h-3.5 w-3.5 text-forest-700 dark:text-forest-400" />
-                            Akun Demo Cepat (Password: <span className="font-mono">password</span>)
+                            Akun Uji Cepat
                         </div>
                         <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
-                            Klik salah satu peran di bawah untuk mengisi form otomatis:
+                            Klik salah satu peran di bawah untuk mengisi email, lalu ketik password secara manual:
                         </p>
                         <div className="mt-2.5 grid gap-1.5">
                             {demoAccounts.map((acc) => (

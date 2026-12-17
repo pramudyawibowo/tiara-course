@@ -203,7 +203,7 @@ export default function Dashboard({ role, students, guardian, paymentMethods }: 
                                         <button
                                             type="button"
                                             onClick={() => handleCopyAccount(pm)}
-                                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2 py-1 text-[11px] font-semibold text-stone-600 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-300"
+                                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2 py-1 text-[11px] font-semibold text-stone-600 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-300 dark:hover:bg-stone-800"
                                         >
                                             {copiedId === pm.id ? (
                                                 <>
@@ -543,7 +543,7 @@ export default function Dashboard({ role, students, guardian, paymentMethods }: 
                                                                     href={mat.file_url}
                                                                     target="_blank"
                                                                     rel="noreferrer"
-                                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-paper px-3 py-1.5 text-xs font-semibold text-forest-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300"
+                                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-paper px-3 py-1.5 text-xs font-semibold text-forest-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300 dark:hover:bg-stone-800"
                                                                 >
                                                                     <Download className="h-3.5 w-3.5" />
                                                                     {mat.file_name || 'Unduh Berkas'}
@@ -554,7 +554,7 @@ export default function Dashboard({ role, students, guardian, paymentMethods }: 
                                                                     href={mat.resource_url}
                                                                     target="_blank"
                                                                     rel="noreferrer"
-                                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200"
+                                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200 dark:hover:bg-stone-800"
                                                                 >
                                                                     <ExternalLink className="h-3.5 w-3.5" />
                                                                     Buka Tautan
@@ -755,7 +755,7 @@ export default function Dashboard({ role, students, guardian, paymentMethods }: 
                                                                                     href={inv.payment_proof_url}
                                                                                     target="_blank"
                                                                                     rel="noreferrer"
-                                                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-paper px-2.5 py-1 text-xs font-medium text-forest-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300"
+                                                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-paper px-2.5 py-1 text-xs font-medium text-forest-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300 dark:hover:bg-stone-800"
                                                                                 >
                                                                                     <FileImage className="h-3.5 w-3.5" />
                                                                                     Bukti
@@ -810,7 +810,7 @@ export default function Dashboard({ role, students, guardian, paymentMethods }: 
                                 type="button"
                                 onClick={() => setQrisPreview(null)}
                                 aria-label="Tutup"
-                                className="cursor-pointer rounded-lg p-1.5 text-stone-400 hover:bg-paper-muted hover:text-ink dark:hover:bg-stone-800"
+                                className="cursor-pointer rounded-lg p-1.5 text-stone-400 hover:bg-paper-muted hover:text-ink dark:hover:bg-stone-800 dark:hover:text-stone-100"
                             >
                                 <X className="h-4 w-4" />
                             </button>

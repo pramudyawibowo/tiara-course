@@ -331,7 +331,7 @@ export default function AdminWhatsApp({ config, status, webhookUrl, stats, logs 
                                 <button
                                     type="button"
                                     onClick={handleCopyWebhook}
-                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200"
+                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200 dark:hover:bg-stone-800"
                                 >
                                     {copiedWebhook ? (
                                         <>

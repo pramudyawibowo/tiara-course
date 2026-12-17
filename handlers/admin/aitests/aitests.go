@@ -76,13 +76,13 @@ func Store(r *web.Request) *web.Response {
 
 	switch result.Status {
 	case models.AiChatStatusFailed:
-		inertia.Flash(r, "error", "Uji AI gagal menghubungi endpoint: "+result.Error)
+		inertia.Flash(r, "error", "Uji Asisten AI gagal menghubungi layanan AI: "+result.Error)
 	case models.AiChatStatusBlocked:
-		inertia.Flash(r, "toast", "Guardrail keamanan memblokir/menyaring prompt uji sesuai aturan.")
+		inertia.Flash(r, "toast", "Sistem keamanan menyaring pertanyaan uji sesuai aturan privasi.")
 	case models.AiChatStatusFallback:
-		inertia.Flash(r, "toast", "Uji AI dijawab menggunakan mode fallback.")
+		inertia.Flash(r, "toast", "Uji Asisten AI dijawab menggunakan mode cadangan.")
 	default:
-		inertia.Flash(r, "toast", "Uji AI selesai melalui "+result.Provider+" ("+result.Model+").")
+		inertia.Flash(r, "toast", "Uji Asisten AI selesai dengan lancar.")
 	}
 
 	return web.Back()

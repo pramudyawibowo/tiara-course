@@ -213,7 +213,7 @@ export default function PlacementTestShow() {
                                             className={`flex w-full cursor-pointer items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left text-sm transition ${
                                                 isSelected
                                                     ? 'border-forest-600 bg-forest-50/70 font-semibold text-forest-900 dark:border-forest-400 dark:bg-forest-950/60 dark:text-forest-100'
-                                                    : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-paper dark:border-stone-700 dark:bg-ink-dark dark:text-stone-200 dark:hover:border-stone-600'
+                                                    : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-paper dark:border-stone-700 dark:bg-ink-dark dark:text-stone-200 dark:hover:border-stone-600 dark:hover:bg-stone-800'
                                             }`}
                                         >
                                             <span

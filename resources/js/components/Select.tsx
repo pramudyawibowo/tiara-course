@@ -323,7 +323,7 @@ export default function Select<T extends string | number = string>({
                                                   setActiveIndex(0);
                                               }}
                                               placeholder={searchPlaceholder}
-                                              className="w-full rounded-lg border border-stone-200 bg-paper py-1.5 pr-7 pl-8 text-xs text-ink placeholder:text-stone-400 focus:border-forest-600 focus:bg-white focus:outline-none dark:border-stone-700 dark:bg-ink-dark dark:text-stone-100 dark:focus:border-forest-400"
+                                              className="w-full rounded-lg border border-stone-200 bg-paper py-1.5 pr-7 pl-8 text-xs text-ink placeholder:text-stone-400 focus:border-forest-600 focus:bg-white focus:outline-none dark:border-stone-700 dark:bg-ink-dark dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-forest-400 dark:focus:bg-ink-dark"
                                           />
                                           {query && (
                                               <button

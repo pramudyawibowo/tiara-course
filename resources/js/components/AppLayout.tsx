@@ -26,6 +26,7 @@ import {
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { SharedPageProps } from '../types/course';
+import AdminAiAssistant from './AdminAiAssistant';
 import BrandLogo from './BrandLogo';
 import ThemeSwitcher from './ThemeSwitcher';
 
@@ -126,7 +127,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
         },
         {
             href: '/admin/ai',
-            label: 'AI & MCP Server',
+            label: 'Asisten AI',
             icon: <Bot className="h-4 w-4 shrink-0" />,
         },
     ];
@@ -443,6 +444,8 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                     </div>
                 </main>
             </div>
+
+            {user?.role === 'admin' && <AdminAiAssistant />}
         </div>
     );
 }

@@ -146,7 +146,7 @@ export default function ProfileEdit() {
                         <button
                             type="button"
                             onClick={() => setShowPasswords((v) => !v)}
-                            className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-stone-500 hover:text-ink dark:text-stone-400"
+                            className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-stone-500 hover:text-ink dark:text-stone-400 dark:hover:text-stone-100"
                         >
                             {showPasswords ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                             {showPasswords ? 'Sembunyikan' : 'Tampilkan'}

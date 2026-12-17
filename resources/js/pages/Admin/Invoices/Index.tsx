@@ -524,7 +524,7 @@ export default function AdminInvoices({ invoices, paymentMethods, students, mont
                                     <button
                                         type="button"
                                         onClick={() => setShowCreateInvoice(false)}
-                                        className="cursor-pointer rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-paper-muted dark:border-stone-700 dark:text-stone-300"
+                                        className="cursor-pointer rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-paper-muted dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
                                     >
                                         Batal
                                     </button>
@@ -746,7 +746,7 @@ export default function AdminInvoices({ invoices, paymentMethods, students, mont
                                                     ) : inv.status === 'paid' ? (
                                                         <Link
                                                             href={`/invoices/${inv.id}`}
-                                                            className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-paper px-2.5 py-1.5 text-xs font-semibold text-forest-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300"
+                                                            className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-paper px-2.5 py-1.5 text-xs font-semibold text-forest-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300 dark:hover:bg-stone-800"
                                                         >
                                                             <Printer className="h-3.5 w-3.5" />
                                                             Kuitansi
@@ -944,7 +944,7 @@ export default function AdminInvoices({ invoices, paymentMethods, students, mont
                                                 <button
                                                     type="button"
                                                     onClick={() => openEditMethod(pm)}
-                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200"
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200 dark:hover:bg-stone-800"
                                                 >
                                                     <Pencil className="h-3 w-3" />
                                                     Edit
@@ -952,7 +952,7 @@ export default function AdminInvoices({ invoices, paymentMethods, students, mont
                                                 <button
                                                     type="button"
                                                     onClick={() => setDeleteMethodTarget(pm)}
-                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400"
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/60"
                                                 >
                                                     <Trash2 className="h-3 w-3" />
                                                     Hapus
@@ -1075,7 +1075,7 @@ export default function AdminInvoices({ invoices, paymentMethods, students, mont
                                             onChange={(e) =>
                                                 editMethodForm.setData('sort_order', Number(e.target.value))
                                             }
-                                            className="w-20 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs dark:border-stone-700 dark:bg-ink-dark"
+                                            className="w-20 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs text-ink dark:border-stone-700 dark:bg-ink-dark dark:text-stone-100"
                                         />
                                     </div>
                                 </div>

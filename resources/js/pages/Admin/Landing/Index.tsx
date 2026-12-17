@@ -868,7 +868,7 @@ export default function AdminLanding({ landing, defaults, testimonials, faqs }: 
                                                 <button
                                                     type="button"
                                                     onClick={() => openEditTestimonial(item)}
-                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200"
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200 dark:hover:bg-stone-800"
                                                 >
                                                     <Pencil className="h-3 w-3" />
                                                     Edit
@@ -882,7 +882,7 @@ export default function AdminLanding({ landing, defaults, testimonials, faqs }: 
                                                             description: 'Testimoni ini akan dihapus permanen.',
                                                         })
                                                     }
-                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400"
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/60"
                                                 >
                                                     <Trash2 className="h-3 w-3" />
                                                     Hapus
@@ -956,7 +956,7 @@ export default function AdminLanding({ landing, defaults, testimonials, faqs }: 
                                         aria-label="Urutan FAQ"
                                         value={faqForm.data.sort_order}
                                         onChange={(e) => faqForm.setData('sort_order', Number(e.target.value))}
-                                        className="w-16 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs dark:border-stone-700 dark:bg-ink-dark"
+                                        className="w-16 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs text-ink dark:border-stone-700 dark:bg-ink-dark dark:text-stone-100"
                                     />
                                     <button
                                         type="submit"
@@ -1000,7 +1000,7 @@ export default function AdminLanding({ landing, defaults, testimonials, faqs }: 
                                                 <button
                                                     type="button"
                                                     onClick={() => openEditFAQ(item)}
-                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200"
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200 dark:hover:bg-stone-800"
                                                 >
                                                     <Pencil className="h-3 w-3" />
                                                     Edit
@@ -1014,7 +1014,7 @@ export default function AdminLanding({ landing, defaults, testimonials, faqs }: 
                                                             description: item.question,
                                                         })
                                                     }
-                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400"
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/60"
                                                 >
                                                     <Trash2 className="h-3 w-3" />
                                                     Hapus
@@ -1222,7 +1222,7 @@ export default function AdminLanding({ landing, defaults, testimonials, faqs }: 
                                         aria-label="Urutan"
                                         value={editFAQForm.data.sort_order}
                                         onChange={(e) => editFAQForm.setData('sort_order', Number(e.target.value))}
-                                        className="w-20 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs dark:border-stone-700 dark:bg-ink-dark"
+                                        className="w-20 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs text-ink dark:border-stone-700 dark:bg-ink-dark dark:text-stone-100"
                                     />
                                 </div>
                             </div>

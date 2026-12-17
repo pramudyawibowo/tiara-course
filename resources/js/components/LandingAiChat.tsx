@@ -307,7 +307,7 @@ export default function LandingAiChat({ whatsappHref, contactWhatsapp }: Landing
                                     <h2 className="truncate text-sm font-semibold">Asisten Tiara Course</h2>
                                     <p className="flex items-center gap-1 truncate text-[11px] text-forest-100/90">
                                         <ShieldCheck className="h-3 w-3 shrink-0" />
-                                        Data Live MCP • Aman & Terverifikasi
+                                        Info Resmi & Terkini • Aman & Terjaga
                                     </p>
                                 </div>
                             </div>
@@ -443,7 +443,7 @@ export default function LandingAiChat({ whatsappHref, contactWhatsapp }: Landing
                                         onKeyDown={handleKeyDown}
                                         disabled={loading}
                                         placeholder="Tulis pertanyaan tentang program, biaya, atau jadwal..."
-                                        className="max-h-24 min-h-[40px] w-full resize-none rounded-xl border border-stone-300 bg-paper px-3 py-2.5 text-sm text-ink placeholder:text-stone-400 focus:border-forest-600 focus:bg-white focus:ring-2 focus:ring-forest-600/15 focus:outline-none disabled:opacity-60 dark:border-stone-700 dark:bg-ink-dark dark:text-stone-100 dark:focus:border-forest-400"
+                                        className="max-h-24 min-h-[40px] w-full resize-none rounded-xl border border-stone-300 bg-paper px-3 py-2.5 text-sm text-ink placeholder:text-stone-400 focus:border-forest-600 focus:bg-white focus:ring-2 focus:ring-forest-600/15 focus:outline-none disabled:opacity-60 dark:border-stone-700 dark:bg-ink-dark dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-forest-400 dark:focus:bg-ink-dark"
                                     />
                                     {input.length >= 450 && (
                                         <span className="absolute right-2.5 bottom-1.5 text-[10px] text-stone-400">

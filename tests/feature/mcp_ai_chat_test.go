@@ -3,13 +3,16 @@ package feature_test
 import (
 	"bytes"
 	"encoding/json/v2"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
 
 	"app/database/factories"
 	"app/models"
@@ -442,6 +445,168 @@ func TestAdminAIManagementPageAndTestConsole(t *testing.T) {
 
 	client.AssertDatabaseHas("ai_chat_logs", db.Values{
 		"session_id": "admin-test",
+		"status":     models.AiChatStatusCompleted,
+	})
+}
+
+func TestAdminAICopilotAuthorizationAndControlActions(t *testing.T) {
+	client := tests.New(t, laraveltest.Env(map[string]string{
+		"AI_CHAT_ENABLED":  "true",
+		"AI_PROVIDER_NAME": "9Router",
+		"AI_BASE_URL":      "http://9router.internal:20128/v1",
+		"AI_MODEL":         "ollama/qwen2.5:7b",
+		"AI_ENABLE_TOOLS":  "true",
+	}))
+
+	admin := client.Create(factories.User.State(factories.Admin))
+	teacher := client.Create(factories.User.State(factories.Teacher))
+	student := client.Create(factories.User)
+
+	program := client.Create(factories.Program, func(p *models.Program) {
+		p.Name = "General English Reguler"
+		p.Fee = 500000
+		p.SessionsCount = 10
+		p.IsActive = true
+	})
+	courseClass := client.Create(factories.CourseClass.For("program", program), func(c *models.CourseClass) {
+		c.Name = "Reguler Sore A"
+		c.IsActive = true
+	})
+	reg := client.Create(factories.Registration.For("program", program).For("course_class", courseClass), func(r *models.Registration) {
+		r.RegistrationCode = "TC-2026-AI01"
+		r.StudentName = "Rina Pendaftar"
+		r.StudentEmail = "rina.ai@example.com"
+		r.StudentPhone = new("081255556666")
+		r.Status = models.RegistrationPending
+	})
+	enrollment := models.Enrollment{
+		StudentID:     student.ID,
+		CourseClassID: courseClass.ID,
+		SessionsQuota: 10,
+		Status:        models.EnrollmentActive,
+		EnrolledAt:    date.Now(client.Context()),
+	}
+	if err := model.Create(client.Context(), &enrollment); err != nil {
+		t.Fatalf("create enrollment: %v", err)
+	}
+	inv := models.Invoice{
+		InvoiceNumber: "INV-2026-9001",
+		StudentID:     student.ID,
+		EnrollmentID:  &enrollment.ID,
+		Title:         "Perpanjangan 8 Sesi",
+		Amount:        400000,
+		SessionsAdded: 8,
+		Status:        models.InvoicePendingVerification,
+	}
+	if err := model.Create(client.Context(), &inv); err != nil {
+		t.Fatalf("create invoice: %v", err)
+	}
+
+	// Unauthorized & non-admin requests are blocked
+	client.PostJSON("/admin/ai/chat", map[string]any{"message": "Halo"}).AssertUnauthorized()
+	client.ActingAs(&student).PostJSON("/admin/ai/chat", map[string]any{"message": "Halo"}).AssertForbidden()
+	client.ActingAs(&teacher).PostJSON("/admin/ai/chat", map[string]any{"message": "Halo"}).AssertForbidden()
+
+	httpclienttest.New(client).
+		Respond("9router.internal:20128/v1/chat/completions", httpclienttest.NewSequence(
+			// Round 1: AI invokes approve_registration, verify_invoice, update_program_fee, and create_faq
+			httpclienttest.JSON(map[string]any{
+				"choices": []map[string]any{
+					{
+						"finish_reason": "tool_calls",
+						"message": map[string]any{
+							"role": "assistant",
+							"tool_calls": []map[string]any{
+								{
+									"id":   "c1",
+									"type": "function",
+									"function": map[string]any{
+										"name":      "approve_registration",
+										"arguments": fmt.Sprintf(`{"registration_code":"%s"}`, reg.RegistrationCode),
+									},
+								},
+								{
+									"id":   "c2",
+									"type": "function",
+									"function": map[string]any{
+										"name":      "verify_invoice",
+										"arguments": fmt.Sprintf(`{"invoice_number":"%s"}`, inv.InvoiceNumber),
+									},
+								},
+								{
+									"id":   "c3",
+									"type": "function",
+									"function": map[string]any{
+										"name":      "update_program_fee",
+										"arguments": fmt.Sprintf(`{"program_id":%d,"fee":600000,"sessions_count":12}`, program.ID),
+									},
+								},
+								{
+									"id":   "c4",
+									"type": "function",
+									"function": map[string]any{
+										"name":      "create_faq",
+										"arguments": `{"question":"Apakah kelas libur di tanggal merah?","answer":"Ya, sesi otomatis digeser tanpa memotong kuota pertemuan."}`,
+									},
+								},
+							},
+						},
+					},
+				},
+			}),
+			// Round 2: AI summarizes all executed admin actions
+			httpclienttest.JSON(map[string]any{
+				"choices": []map[string]any{
+					{
+						"finish_reason": "stop",
+						"message": map[string]any{
+							"role":    "assistant",
+							"content": "<think>Semua aksi admin berhasil dijalankan.</think>Pendaftaran TC-2026-AI01 telah disetujui, tagihan INV-2026-9001 telah diverifikasi Lunas (+8 sesi), biaya program diperbarui menjadi Rp 600.000, dan FAQ baru sudah ditambahkan.",
+						},
+					},
+				},
+			}),
+		))
+
+	res := client.ActingAs(&admin).
+		PostJSON("/admin/ai/chat", map[string]any{
+			"session_id": "admin-copilot-test",
+			"message":    "Setujui TC-2026-AI01, verifikasi INV-2026-9001, ubah biaya program jadi 600rb (12 sesi), dan tambah FAQ tanggal merah.",
+		}).
+		AssertOK().
+		AssertJSONPath("mutated", true)
+
+	if strings.Contains(res.Body, "<think>") {
+		t.Fatalf("expected <think> tag to be stripped in admin chat reply, got: %s", res.Body)
+	}
+
+	// Verify real DB mutations occurred safely
+	client.AssertDatabaseHas("registrations", db.Values{
+		"id":     reg.ID,
+		"status": models.RegistrationApproved,
+	})
+	client.AssertDatabaseHas("invoices", db.Values{
+		"id":     inv.ID,
+		"status": models.InvoicePaid,
+	})
+	updatedEnr, err := model.Find[models.Enrollment](client.Context(), enrollment.ID)
+	if err != nil {
+		t.Fatalf("failed to load enrollment: %v", err)
+	}
+	if updatedEnr.SessionsQuota != 18 {
+		t.Fatalf("expected sessions quota 18 after +8 top-up, got %d", updatedEnr.SessionsQuota)
+	}
+	client.AssertDatabaseHas("programs", db.Values{
+		"id":             program.ID,
+		"fee":            int64(600000),
+		"sessions_count": int64(12),
+	})
+	client.AssertDatabaseHas("faqs", db.Values{
+		"question":  "Apakah kelas libur di tanggal merah?",
+		"is_active": true,
+	})
+	client.AssertDatabaseHas("ai_chat_logs", db.Values{
+		"session_id": "admin-copilot-test",
 		"status":     models.AiChatStatusCompleted,
 	})
 }

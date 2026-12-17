@@ -1186,7 +1186,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                                     type="button"
                                     disabled={editProgramForm.processing}
                                     onClick={() => setEditingProgram(null)}
-                                    className="cursor-pointer rounded-xl border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:text-stone-200"
+                                    className="cursor-pointer rounded-xl border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
                                 >
                                     Batal
                                 </button>
@@ -1397,7 +1397,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                                     type="button"
                                     disabled={editClassForm.processing}
                                     onClick={() => setEditingClass(null)}
-                                    className="cursor-pointer rounded-xl border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:text-stone-200"
+                                    className="cursor-pointer rounded-xl border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
                                 >
                                     Batal
                                 </button>

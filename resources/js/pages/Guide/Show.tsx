@@ -177,19 +177,19 @@ const ROLE_MANUALS: Record<RoleKey, RoleManual> = {
                 ],
             },
             {
-                id: 'admin-ai-mcp',
-                menu: '9. AI Live Chat (9Router / Qwen) & MCP Server',
+                id: 'admin-ai-assistant',
+                menu: '9. Asisten AI, Live Chat & Kontrol Panel',
                 path: '/admin/ai',
                 summary:
-                    'Memantau koneksi 9Router / model lokal Qwen, mengelola server MCP baca-saja (/api/mcp & stdio), menguji guardrail keamanan AI, serta meninjau log percakapan landing page.',
+                    'Memantau layanan Live Chat AI untuk pengunjung beranda, mengontrol panel Admin secara langsung lewat chat Asisten Admin AI, serta meninjau riwayat percakapan.',
                 steps: [
-                    'Buka menu AI & MCP Server (/admin/ai) untuk memeriksa status koneksi endpoint 9Router (AI_BASE_URL) dan fallback model lokal Qwen (AI_FALLBACK_BASE_URL).',
-                    'Salin endpoint Streamable HTTP (/api/mcp) beserta JSON konfigurasi klien MCP (atau gunakan perintah stdio "./app mcp:serve") untuk menghubungkan Tiara Course ke agen AI eksternal.',
-                    'Gunakan fitur Uji Asisten AI untuk menguji pengambilan data live (program, jadwal, FAQ, pembayaran) sekaligus memverifikasi pemblokiran prompt injection.',
-                    'Pantau tabel Audit Log Percakapan AI untuk meninjau pertanyaan pengunjung, sumber MCP tool yang dipakai, status guardrail, dan latensi respon.',
+                    'Buka menu Asisten AI (/admin/ai) untuk memastikan layanan AI aktif dan siap melayani pertanyaan pengunjung di halaman utama.',
+                    'Gunakan tombol "Asisten Admin AI" di pojok kanan bawah halaman Admin mana pun untuk menanyakan ringkasan harian, menyetujui/menolak pendaftaran, memverifikasi/membuat tagihan, mengubah biaya program, menambah FAQ, atau mengirim pesan WhatsApp.',
+                    'Gunakan fitur Uji Asisten AI untuk memastikan jawaban terkait program, jadwal, dan privasi selalu tepat sebelum dipublikasikan.',
+                    'Pantau tabel Riwayat Percakapan AI untuk meninjau pertanyaan pengunjung maupun aktivitas kontrol yang dijalankan melalui Asisten Admin AI.',
                 ],
                 notes: [
-                    'Seluruh tool MCP bersifat 100% read-only dan tidak pernah mengekspos data pribadi (email, nomor WA, password, atau tautan meeting privat).',
+                    'Asisten di halaman utama hanya membaca informasi publik kursus dan tidak pernah menampilkan email, nomor WhatsApp murid, kata sandi, maupun tautan kelas online.',
                 ],
             },
         ],
@@ -675,7 +675,7 @@ export default function GuideShow({ role, canViewAllRoles }: GuideProps) {
                                         className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                                             active
                                                 ? 'bg-forest-700 text-white dark:bg-forest-600'
-                                                : 'text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-400 dark:hover:bg-stone-800'
+                                                : 'text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100'
                                         }`}
                                     >
                                         <Icon className="h-3.5 w-3.5" />
@@ -743,7 +743,7 @@ export default function GuideShow({ role, canViewAllRoles }: GuideProps) {
                                 <nav className="mt-2.5 space-y-1 text-xs">
                                     <a
                                         href="#ringkasan-peran"
-                                        className="block rounded-lg px-2.5 py-1.5 font-medium text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800"
+                                        className="block rounded-lg px-2.5 py-1.5 font-medium text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
                                     >
                                         Ringkasan &amp; Alur Cepat
                                     </a>
@@ -751,26 +751,26 @@ export default function GuideShow({ role, canViewAllRoles }: GuideProps) {
                                         <a
                                             key={sec.id}
                                             href={`#${sec.id}`}
-                                            className="block rounded-lg px-2.5 py-1.5 font-medium text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800"
+                                            className="block rounded-lg px-2.5 py-1.5 font-medium text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
                                         >
                                             {sec.menu}
                                         </a>
                                     ))}
                                     <a
                                         href="#aturan-sistem"
-                                        className="block rounded-lg px-2.5 py-1.5 font-medium text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800"
+                                        className="block rounded-lg px-2.5 py-1.5 font-medium text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
                                     >
                                         Aturan Penting Sistem
                                     </a>
                                     <a
                                         href="#matriks-peran"
-                                        className="block rounded-lg px-2.5 py-1.5 font-medium text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800"
+                                        className="block rounded-lg px-2.5 py-1.5 font-medium text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
                                     >
                                         Matriks Hak Akses
                                     </a>
                                     <a
                                         href="#troubleshooting"
-                                        className="block rounded-lg px-2.5 py-1.5 font-medium text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800"
+                                        className="block rounded-lg px-2.5 py-1.5 font-medium text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
                                     >
                                         Kendala &amp; Solusi
                                     </a>
@@ -858,7 +858,7 @@ export default function GuideShow({ role, canViewAllRoles }: GuideProps) {
                                             {sec.path && activeKey === role && (
                                                 <Link
                                                     href={sec.path}
-                                                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-stone-200 bg-paper px-3 py-1.5 text-xs font-semibold text-forest-700 transition hover:bg-paper-muted print:hidden dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300"
+                                                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-stone-200 bg-paper px-3 py-1.5 text-xs font-semibold text-forest-700 transition hover:bg-paper-muted print:hidden dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300 dark:hover:bg-stone-800"
                                                 >
                                                     Buka Menu
                                                     <ArrowRight className="h-3 w-3" />

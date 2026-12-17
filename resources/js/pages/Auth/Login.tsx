@@ -160,7 +160,7 @@ export default function Login() {
                                     key={acc.email}
                                     type="button"
                                     onClick={() => fillDemo(acc.email)}
-                                    className="flex cursor-pointer items-center justify-between rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-left transition hover:border-forest-600/50 hover:bg-forest-50/40 dark:border-stone-700 dark:bg-surface-dark dark:hover:border-forest-500/50"
+                                    className="flex cursor-pointer items-center justify-between rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-left transition hover:border-forest-600/50 hover:bg-forest-50/40 dark:border-stone-700 dark:bg-surface-dark dark:hover:border-forest-500/50 dark:hover:bg-forest-950/40"
                                 >
                                     <span className="font-semibold text-ink dark:text-stone-200">{acc.role}</span>
                                     <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">

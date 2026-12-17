@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/web"
 
 	adminai "app/handlers/admin/ai"
+	adminaichat "app/handlers/admin/aichat"
 	adminaitests "app/handlers/admin/aitests"
 	adminclasses "app/handlers/admin/classes"
 	admindashboard "app/handlers/admin/dashboard"
@@ -164,8 +165,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/whatsapp", adminwhatsapp.Index).WithHead(head.Head{Title: "Bot WhatsApp (GOWA)"}).Name("whatsapp.index")
 			route.Post("/whatsapp/test", adminwhatsapptests.Store).Name("whatsapp.test")
 
-			route.Get("/ai", adminai.Index).WithHead(head.Head{Title: "AI Live Chat & MCP Server"}).Name("ai.index")
+			route.Get("/ai", adminai.Index).WithHead(head.Head{Title: "Asisten AI & Live Chat"}).Name("ai.index")
 			route.Post("/ai/test", adminaitests.Store).Name("ai.test")
+			route.Post("/ai/chat", adminaichat.Store).
+				Middleware(laravelmw.ThrottlePerMinute(30).WithBucket("admin-ai-chat")).
+				Name("ai.chat")
 
 			route.Resource("testimonials", routing.Resource{
 				Store:   admintestimonials.Store,

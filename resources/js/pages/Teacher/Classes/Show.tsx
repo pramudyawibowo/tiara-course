@@ -600,7 +600,7 @@ export default function TeacherClassShow({
                                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                                     active
                                         ? 'bg-forest-700 text-white dark:bg-forest-600'
-                                        : 'text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-400 dark:hover:bg-stone-800'
+                                        : 'text-stone-600 hover:bg-paper-muted hover:text-ink dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100'
                                 }`}
                             >
                                 <Icon className="h-3.5 w-3.5" />
@@ -725,7 +725,7 @@ export default function TeacherClassShow({
                                                                                     : st === 'excused'
                                                                                       ? 'bg-amber-600 text-white'
                                                                                       : 'bg-rose-600 text-white'
-                                                                                : 'text-stone-600 hover:text-ink dark:text-stone-400'
+                                                                                : 'text-stone-600 hover:text-ink dark:text-stone-400 dark:hover:text-stone-100'
                                                                         }`}
                                                                     >
                                                                         {attendanceStatusLabels[st].label}
@@ -840,7 +840,7 @@ export default function TeacherClassShow({
                                                             className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                                                                 ungradedInSession > 0
                                                                     ? 'bg-rose-600 text-white hover:bg-rose-700'
-                                                                    : 'border border-stone-200 bg-paper text-forest-700 hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300'
+                                                                    : 'border border-stone-200 bg-paper text-forest-700 hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300 dark:hover:bg-stone-800'
                                                             }`}
                                                         >
                                                             <Pencil className="h-3 w-3" />
@@ -857,7 +857,7 @@ export default function TeacherClassShow({
                                                                     'Data absensi & nilai murid pada pertemuan ini juga akan dihapus dan kuota sesi dikembalikan.',
                                                             })
                                                         }
-                                                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400"
+                                                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/60"
                                                     >
                                                         <Trash2 className="h-3 w-3" />
                                                         Hapus
@@ -1012,7 +1012,7 @@ export default function TeacherClassShow({
                                                                 className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                                                                     item.needs_final_grade
                                                                         ? 'bg-terracotta-600 text-white hover:bg-terracotta-700'
-                                                                        : 'border border-stone-200 bg-white text-ink hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-stone-200'
+                                                                        : 'border border-stone-200 bg-white text-ink hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-stone-200 dark:hover:bg-stone-800'
                                                                 }`}
                                                             >
                                                                 {item.final_score !== null
@@ -1028,7 +1028,7 @@ export default function TeacherClassShow({
                                                                     );
                                                                     setActiveTab('reports');
                                                                 }}
-                                                                className="cursor-pointer rounded-lg border border-stone-200 bg-paper px-3 py-1.5 text-xs font-semibold text-forest-700 hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300"
+                                                                className="cursor-pointer rounded-lg border border-stone-200 bg-paper px-3 py-1.5 text-xs font-semibold text-forest-700 hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300 dark:hover:bg-stone-800"
                                                             >
                                                                 Tulis Evaluasi
                                                             </button>
@@ -1182,7 +1182,7 @@ export default function TeacherClassShow({
                                                     href={mat.file_url}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="inline-flex items-center gap-1.5 rounded-lg bg-forest-50 px-3 py-1.5 text-xs font-semibold text-forest-800 hover:bg-forest-100 dark:bg-forest-950 dark:text-forest-200"
+                                                    className="inline-flex items-center gap-1.5 rounded-lg bg-forest-50 px-3 py-1.5 text-xs font-semibold text-forest-800 hover:bg-forest-100 dark:bg-forest-950 dark:text-forest-200 dark:hover:bg-forest-900"
                                                 >
                                                     <FileDown className="h-3.5 w-3.5" />
                                                     {mat.file_name ?? 'Unduh File'}
@@ -1193,7 +1193,7 @@ export default function TeacherClassShow({
                                                     href={mat.resource_url}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:text-stone-200"
+                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-paper-muted dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
                                                 >
                                                     <ExternalLink className="h-3.5 w-3.5" />
                                                     Buka Tautan
@@ -1287,7 +1287,7 @@ export default function TeacherClassShow({
                                                     className={`flex-1 cursor-pointer rounded-md py-1 text-xs font-bold transition ${
                                                         reportForm.data[key] >= n
                                                             ? 'bg-forest-700 text-white'
-                                                            : 'bg-white text-stone-400 hover:bg-stone-100 dark:bg-surface-dark dark:text-stone-500'
+                                                            : 'bg-white text-stone-400 hover:bg-stone-100 dark:bg-surface-dark dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-200'
                                                     }`}
                                                 >
                                                     {n}
@@ -1366,7 +1366,7 @@ export default function TeacherClassShow({
                                                             'Laporan evaluasi ini akan dihapus dari portal murid dan wali murid.',
                                                     })
                                                 }
-                                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400"
+                                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/60"
                                             >
                                                 <Trash2 className="h-3 w-3" />
                                                 Hapus

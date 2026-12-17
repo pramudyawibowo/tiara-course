@@ -6,7 +6,6 @@ import {
     CheckCircle2,
     ClipboardCheck,
     ClipboardList,
-    GraduationCap,
     Layers,
     LayoutDashboard,
     LayoutTemplate,
@@ -20,6 +19,7 @@ import {
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { SharedPageProps } from '../types/course';
+import BrandLogo from './BrandLogo';
 import ThemeSwitcher from './ThemeSwitcher';
 
 interface AppLayoutProps {
@@ -154,19 +154,9 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                     <Link
                         href="/"
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-2.5 text-ink dark:text-stone-100"
+                        className="inline-flex items-center text-ink dark:text-stone-100"
                     >
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-700 text-white dark:bg-forest-600">
-                            <GraduationCap className="h-5 w-5" />
-                        </span>
-                        <div>
-                            <div className="text-sm font-bold leading-none tracking-tight text-ink dark:text-white">
-                                Tiara Course
-                            </div>
-                            <div className="mt-0.5 text-[11px] font-medium tracking-wide text-stone-500 dark:text-stone-400">
-                                English Academy
-                            </div>
-                        </div>
+                        <BrandLogo />
                     </Link>
                     <button
                         type="button"
@@ -265,11 +255,8 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
             <Head title={title ? `${title} — Tiara Course` : 'Tiara Course — Kursus Bahasa Inggris'} />
 
             <header className="sticky top-0 z-30 flex items-center justify-between border-b border-stone-200/90 bg-white/95 px-4 py-3 backdrop-blur-sm lg:hidden dark:border-stone-800 dark:bg-surface-dark/95">
-                <Link href="/" className="flex items-center gap-2 text-ink dark:text-white">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest-700 text-white dark:bg-forest-600">
-                        <GraduationCap className="h-4 w-4" />
-                    </span>
-                    <span className="text-sm font-bold leading-none tracking-tight">Tiara Course</span>
+                <Link href="/" className="inline-flex items-center text-ink dark:text-white">
+                    <BrandLogo size="sm" showSubtitle={false} />
                 </Link>
                 <button
                     type="button"

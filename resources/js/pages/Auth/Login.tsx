@@ -2,6 +2,7 @@ import { Link, useForm } from '@inertiajs/react';
 import { Eye, EyeOff, KeyRound } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '../../components/AppLayout';
+import BrandLogo from '../../components/BrandLogo';
 
 const demoAccounts = [
     { role: 'Admin', email: 'admin@tiaracourse.test' },
@@ -35,7 +36,8 @@ export default function Login() {
         <AppLayout title="Masuk Portal">
             <div className="mx-auto max-w-md">
                 <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8 dark:border-stone-800 dark:bg-surface-dark">
-                    <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
+                    <BrandLogo size="md" className="mb-5" />
+                    <span className="block text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
                         Akses Akun
                     </span>
                     <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink dark:text-white">

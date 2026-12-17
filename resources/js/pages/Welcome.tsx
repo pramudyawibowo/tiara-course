@@ -1,18 +1,8 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { MotionConfig, motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import {
-    ArrowRight,
-    ArrowUpRight,
-    Calendar,
-    Check,
-    Clock,
-    GraduationCap,
-    Mail,
-    MessageCircle,
-    Users,
-    Video,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Calendar, Check, Clock, Mail, MessageCircle, Users, Video } from 'lucide-react';
 import { useRef } from 'react';
+import BrandLogo from '../components/BrandLogo';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import type { LandingContent, Program, SharedPageProps } from '../types/course';
 import { buildWhatsappHref, formatRupiah } from '../types/course';
@@ -112,18 +102,8 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
 
                 <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-paper/90 backdrop-blur-md dark:border-stone-800/80 dark:bg-ink-dark/90">
                     <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-                        <Link href="/" className="group flex items-center gap-2.5">
-                            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-700 text-white transition-transform duration-200 group-hover:scale-[1.03] dark:bg-forest-600">
-                                <GraduationCap className="h-5 w-5" />
-                            </span>
-                            <div>
-                                <div className="text-sm font-bold leading-none tracking-tight text-ink dark:text-white">
-                                    Tiara Course
-                                </div>
-                                <div className="mt-0.5 text-[11px] font-medium tracking-wide text-stone-500 dark:text-stone-400">
-                                    English Academy
-                                </div>
-                            </div>
+                        <Link href="/" className="group inline-flex items-center">
+                            <BrandLogo className="transition-transform duration-200 group-hover:scale-[1.01]" />
                         </Link>
 
                         <nav className="hidden items-center gap-7 text-sm font-medium text-stone-600 md:flex dark:text-stone-300">
@@ -618,14 +598,7 @@ export default function Welcome({ programs, landing }: WelcomeProps) {
                 <footer className="border-t border-stone-200 bg-white py-10 dark:border-stone-800 dark:bg-surface-dark">
                     <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-8 px-4 sm:px-6">
                         <div className="max-w-sm">
-                            <div className="flex items-center gap-2.5">
-                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest-700 text-white dark:bg-forest-600">
-                                    <GraduationCap className="h-4 w-4" />
-                                </span>
-                                <span className="text-sm font-bold tracking-tight text-ink dark:text-white">
-                                    Tiara Course
-                                </span>
-                            </div>
+                            <BrandLogo size="sm" showSubtitle={false} />
                             <p className="mt-3 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
                                 {landing.footer_tagline}
                             </p>

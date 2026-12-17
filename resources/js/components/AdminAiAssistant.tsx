@@ -1,8 +1,8 @@
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Bot, CheckCircle2, RotateCcw, Send, Sparkles, X } from 'lucide-react';
-import { Fragment, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { Bot, CheckCircle2, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import ChatMarkdown from './ChatMarkdown';
 
 interface AdminChatMessage {
     id: string;
@@ -30,9 +30,6 @@ const welcomeMessage: AdminChatMessage = {
         'Halo Admin! Saya siap membantu memantau dan mengontrol panel Tiara Course langsung dari chat ini.\n\nAnda dapat meminta saya untuk:\n- Melihat ringkasan pendaftaran, tagihan, program, dan pengguna\n- Menyetujui atau menolak pendaftaran (berdasarkan kode TC-...)\n- Memverifikasi, menolak, atau menerbitkan tagihan baru\n- Mengubah biaya/status program, menambah FAQ, mengubah kontak halaman utama, atau mengirim pesan WhatsApp',
 };
 
-const safeAdminPathPattern =
-    /(\/(?:admin(?:\/(?:registrations|invoices|programs|users|landing|whatsapp|ai))?|teacher|guide|dashboard))\b/g;
-
 function readXsrfCookie(): string {
     if (typeof document === 'undefined') return '';
     const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
@@ -44,75 +41,6 @@ function createSessionId(): string {
         return `admin-copilot-${crypto.randomUUID().slice(0, 10)}`;
     }
     return `admin-copilot-${Date.now().toString(36)}`;
-}
-
-function renderInlineFormatting(text: string, keyPrefix: string): ReactNode[] {
-    const boldParts = text.split(/(\*\*[^*]+\*\*)/g);
-    const nodes: ReactNode[] = [];
-
-    boldParts.forEach((segment, segIdx) => {
-        if (segment.startsWith('**') && segment.endsWith('**') && segment.length > 4) {
-            nodes.push(
-                <strong key={`${keyPrefix}-b-${segIdx}`} className="font-semibold text-ink dark:text-white">
-                    {segment.slice(2, -2)}
-                </strong>,
-            );
-            return;
-        }
-
-        const pathParts = segment.split(safeAdminPathPattern);
-        pathParts.forEach((part, partIdx) => {
-            if (!part) return;
-            if (part.startsWith('/') && safeAdminPathPattern.test(part)) {
-                safeAdminPathPattern.lastIndex = 0;
-                nodes.push(
-                    <Link
-                        key={`${keyPrefix}-l-${segIdx}-${partIdx}`}
-                        href={part}
-                        className="inline-flex items-center gap-0.5 rounded-md bg-forest-50 px-1.5 py-0.5 font-medium text-forest-800 underline decoration-forest-400/70 underline-offset-2 transition hover:bg-forest-100 dark:bg-forest-950/70 dark:text-forest-200 dark:hover:bg-forest-900/70"
-                    >
-                        {part}
-                        <ArrowUpRight className="h-3 w-3" />
-                    </Link>,
-                );
-            } else {
-                safeAdminPathPattern.lastIndex = 0;
-                nodes.push(<Fragment key={`${keyPrefix}-t-${segIdx}-${partIdx}`}>{part}</Fragment>);
-            }
-        });
-    });
-
-    return nodes;
-}
-
-function renderSafeMessage(text: string): ReactNode {
-    const lines = text.split('\n');
-    return (
-        <div className="space-y-1.5">
-            {lines.map((rawLine, idx) => {
-                const line = rawLine.trim();
-                if (!line) {
-                    return <div key={`sp-${idx}`} className="h-1" />;
-                }
-                const bulletMatch = line.match(/^(?:[-•*]|\d+\.)\s+(.+)$/);
-                if (bulletMatch) {
-                    return (
-                        <div key={`li-${idx}`} className="flex items-start gap-2">
-                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-forest-600 dark:bg-forest-400" />
-                            <span className="min-w-0 flex-1">
-                                {renderInlineFormatting(bulletMatch[1], `li-${idx}`)}
-                            </span>
-                        </div>
-                    );
-                }
-                return (
-                    <p key={`p-${idx}`} className="leading-relaxed">
-                        {renderInlineFormatting(line, `p-${idx}`)}
-                    </p>
-                );
-            })}
-        </div>
-    );
 }
 
 export default function AdminAiAssistant() {
@@ -268,17 +196,17 @@ export default function AdminAiAssistant() {
 
     return (
         <div className="fixed right-4 bottom-4 z-50 sm:right-6 sm:bottom-6 print:hidden">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
                 {!open ? (
                     <motion.button
                         key="admin-ai-launcher"
                         type="button"
                         onClick={() => setOpen(true)}
-                        initial={{ opacity: 0, scale: 0.92, y: 12 }}
+                        initial={{ opacity: 0, scale: 0.95, y: 8 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.92, y: 12 }}
-                        transition={{ duration: 0.2 }}
-                        className="group flex cursor-pointer items-center gap-3 rounded-full border border-forest-600/40 bg-forest-700 py-2.5 pr-4.5 pl-3.5 text-left text-white shadow-xl shadow-forest-950/25 transition hover:bg-forest-800 dark:border-forest-500/40 dark:bg-forest-600 dark:hover:bg-forest-500"
+                        exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                        transition={{ duration: 0.16 }}
+                        className="group flex cursor-pointer items-center gap-3 rounded-full border border-forest-600/40 bg-forest-700 py-2.5 pr-4.5 pl-3.5 text-left text-white shadow-xl shadow-forest-950/25 transition-colors hover:bg-forest-800 dark:border-forest-500/40 dark:bg-forest-600 dark:hover:bg-forest-500"
                         aria-label="Buka Asisten Kontrol Admin AI"
                     >
                         <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
@@ -351,7 +279,7 @@ export default function AdminAiAssistant() {
                                             {isUser ? (
                                                 <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
                                             ) : (
-                                                renderSafeMessage(msg.content)
+                                                <ChatMarkdown content={msg.content} allowAdminPaths />
                                             )}
                                         </div>
 

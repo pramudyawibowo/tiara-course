@@ -23,6 +23,7 @@ import {
 import { useMemo, useState } from 'react';
 import AdminGuide from '../../../components/AdminGuide';
 import AppLayout from '../../../components/AppLayout';
+import ChatMarkdown from '../../../components/ChatMarkdown';
 import type { AiChatLog, MCPResourceInfo, MCPToolInfo, SharedPageProps } from '../../../types/course';
 import { formatDateID } from '../../../types/course';
 
@@ -561,9 +562,9 @@ export default function AdminAIIndex({
                                         {testResult.latency_ms ?? 0} ms
                                     </span>
                                 </div>
-                                <p className="mt-2.5 whitespace-pre-wrap leading-relaxed text-stone-700 dark:text-stone-200">
-                                    {testResult.reply}
-                                </p>
+                                <div className="mt-2.5 text-stone-700 dark:text-stone-200">
+                                    <ChatMarkdown content={testResult.reply ?? ''} allowAdminPaths />
+                                </div>
                                 {testResult.sources && testResult.sources.length > 0 && (
                                     <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-stone-200 pt-2.5 dark:border-stone-800">
                                         <span className="font-semibold text-stone-500 dark:text-stone-400">

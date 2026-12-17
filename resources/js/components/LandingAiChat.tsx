@@ -1,8 +1,7 @@
-import { Link } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Bot, Database, MessageCircle, RotateCcw, Send, ShieldCheck, X } from 'lucide-react';
-import { Fragment, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { Bot, Database, MessageCircle, RotateCcw, Send, ShieldCheck, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import ChatMarkdown from './ChatMarkdown';
 
 interface LandingAiChatProps {
     whatsappHref: string;
@@ -34,79 +33,6 @@ const welcomeMessage: ChatMessageItem = {
     content:
         'Halo! Saya Asisten Virtual Tiara Course. Saya terhubung langsung ke data program, jadwal kelas, FAQ, metode pembayaran, dan cek status pendaftaran Tiara Course.\n\nSilakan tanyakan apa saja seputar kursus bahasa Inggris kami atau pilih pertanyaan cepat di bawah.',
 };
-
-const safeInternalPathPattern = /(\/(?:register\/status|register(?:\?program=\d+)?|placement-test|login))\b/g;
-
-function renderInlineFormatting(text: string, keyPrefix: string): ReactNode[] {
-    const boldParts = text.split(/(\*\*[^*]+\*\*)/g);
-    const nodes: ReactNode[] = [];
-
-    boldParts.forEach((segment, segIdx) => {
-        if (segment.startsWith('**') && segment.endsWith('**') && segment.length > 4) {
-            nodes.push(
-                <strong key={`${keyPrefix}-b-${segIdx}`} className="font-semibold text-ink dark:text-white">
-                    {segment.slice(2, -2)}
-                </strong>,
-            );
-            return;
-        }
-
-        const pathParts = segment.split(safeInternalPathPattern);
-        pathParts.forEach((part, partIdx) => {
-            if (!part) return;
-            if (part.startsWith('/') && safeInternalPathPattern.test(part)) {
-                safeInternalPathPattern.lastIndex = 0;
-                nodes.push(
-                    <Link
-                        key={`${keyPrefix}-l-${segIdx}-${partIdx}`}
-                        href={part}
-                        className="inline-flex items-center gap-0.5 rounded-md bg-forest-50 px-1.5 py-0.5 font-medium text-forest-800 underline decoration-forest-400/70 underline-offset-2 transition hover:bg-forest-100 dark:bg-forest-950/70 dark:text-forest-200 dark:hover:bg-forest-900/70"
-                    >
-                        {part}
-                        <ArrowUpRight className="h-3 w-3" />
-                    </Link>,
-                );
-            } else {
-                safeInternalPathPattern.lastIndex = 0;
-                nodes.push(<Fragment key={`${keyPrefix}-t-${segIdx}-${partIdx}`}>{part}</Fragment>);
-            }
-        });
-    });
-
-    return nodes;
-}
-
-function renderSafeMessage(text: string): ReactNode {
-    const lines = text.split('\n');
-    return (
-        <div className="space-y-1.5">
-            {lines.map((rawLine, idx) => {
-                const line = rawLine.trim();
-                if (!line) {
-                    return <div key={`sp-${idx}`} className="h-1" />;
-                }
-
-                const bulletMatch = line.match(/^(?:[-•*]|\d+\.)\s+(.+)$/);
-                if (bulletMatch) {
-                    return (
-                        <div key={`li-${idx}`} className="flex items-start gap-2">
-                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-forest-600 dark:bg-forest-400" />
-                            <span className="min-w-0 flex-1">
-                                {renderInlineFormatting(bulletMatch[1], `li-${idx}`)}
-                            </span>
-                        </div>
-                    );
-                }
-
-                return (
-                    <p key={`p-${idx}`} className="leading-relaxed">
-                        {renderInlineFormatting(line, `p-${idx}`)}
-                    </p>
-                );
-            })}
-        </div>
-    );
-}
 
 function createSessionId(): string {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -265,17 +191,17 @@ export default function LandingAiChat({ whatsappHref, contactWhatsapp }: Landing
 
     return (
         <div className="fixed right-4 bottom-4 z-50 sm:right-6 sm:bottom-6">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
                 {!open ? (
                     <motion.button
                         key="chat-launcher"
                         type="button"
                         onClick={() => setOpen(true)}
-                        initial={{ opacity: 0, scale: 0.92, y: 12 }}
+                        initial={{ opacity: 0, scale: 0.95, y: 8 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.92, y: 12 }}
-                        transition={{ duration: 0.2 }}
-                        className="group flex cursor-pointer items-center gap-3 rounded-full border border-forest-600/30 bg-forest-700 py-3 pr-5 pl-4 text-left text-white shadow-xl shadow-forest-950/25 transition hover:bg-forest-800 dark:border-forest-500/40 dark:bg-forest-600 dark:hover:bg-forest-500"
+                        exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                        transition={{ duration: 0.16 }}
+                        className="group flex cursor-pointer items-center gap-3 rounded-full border border-forest-600/30 bg-forest-700 py-3 pr-5 pl-4 text-left text-white shadow-xl shadow-forest-950/25 transition-colors hover:bg-forest-800 dark:border-forest-500/40 dark:bg-forest-600 dark:hover:bg-forest-500"
                         aria-label="Buka Live Chat Asisten AI Tiara Course"
                     >
                         <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
@@ -349,7 +275,7 @@ export default function LandingAiChat({ whatsappHref, contactWhatsapp }: Landing
                                             {isUser ? (
                                                 <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
                                             ) : (
-                                                renderSafeMessage(msg.content)
+                                                <ChatMarkdown content={msg.content} />
                                             )}
                                         </div>
 

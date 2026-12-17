@@ -176,6 +176,22 @@ const ROLE_MANUALS: Record<RoleKey, RoleManual> = {
                     'Nomor WhatsApp wajib bagi setiap pengguna, namun opsional bagi murid yang terhubung ke akun Wali Murid—seluruh notifikasi WA otomatis dikirim ke nomor Wali Murid.',
                 ],
             },
+            {
+                id: 'admin-ai-mcp',
+                menu: '9. AI Live Chat (9Router / Qwen) & MCP Server',
+                path: '/admin/ai',
+                summary:
+                    'Memantau koneksi 9Router / model lokal Qwen, mengelola server MCP baca-saja (/api/mcp & stdio), menguji guardrail keamanan AI, serta meninjau log percakapan landing page.',
+                steps: [
+                    'Buka menu AI & MCP Server (/admin/ai) untuk memeriksa status koneksi endpoint 9Router (AI_BASE_URL) dan fallback model lokal Qwen (AI_FALLBACK_BASE_URL).',
+                    'Salin endpoint Streamable HTTP (/api/mcp) beserta JSON konfigurasi klien MCP (atau gunakan perintah stdio "./app mcp:serve") untuk menghubungkan Tiara Course ke agen AI eksternal.',
+                    'Gunakan fitur Uji Asisten AI untuk menguji pengambilan data live (program, jadwal, FAQ, pembayaran) sekaligus memverifikasi pemblokiran prompt injection.',
+                    'Pantau tabel Audit Log Percakapan AI untuk meninjau pertanyaan pengunjung, sumber MCP tool yang dipakai, status guardrail, dan latensi respon.',
+                ],
+                notes: [
+                    'Seluruh tool MCP bersifat 100% read-only dan tidak pernah mengekspos data pribadi (email, nomor WA, password, atau tautan meeting privat).',
+                ],
+            },
         ],
         rules: [
             {

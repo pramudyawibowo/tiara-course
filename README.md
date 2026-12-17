@@ -249,7 +249,39 @@ docker compose --profile whatsapp up -d
 2. Buka panel Admin **`/admin/whatsapp`** untuk memeriksa status koneksi, mengirim pesan uji coba, dan memantau log pesan keluar/masuk.
 3. GOWA otomatis meneruskan pesan masuk ke `http://app:8000/api/webhooks/gowa` (atau arahkan `WHATSAPP_WEBHOOK` ke `https://domain-anda.com/api/webhooks/gowa` jika GOWA berjalan di server terpisah).
 
-### 5. Penjadwalan (Cron Scheduler)
+### 5. Mengaktifkan AI Live Chat (9Router & Local Qwen) dan MCP Server
+
+Tiara Course menyediakan **MCP Server baca-saja** (Streamable HTTP di `POST /api/mcp` dan stdio melalui `./app mcp:serve`) serta **widget Live Chat AI** di landing page yang mengambil data kursus secara langsung dan aman.
+
+Tambahkan variabel berikut di `.env` (dari container Docker di Linux, gunakan `host.docker.internal` untuk mengakses 9Router atau Ollama/vLLM yang berjalan di host):
+
+```ini
+# MCP Server (Read-Only)
+MCP_ENABLED=true
+MCP_AUTH_TOKEN=ganti-dengan-token-rahasia-panjang
+
+# AI Live Chat (Primary: 9Router, Fallback opsional: Local Qwen langsung)
+AI_CHAT_ENABLED=true
+AI_PROVIDER_NAME="9Router / Local Qwen"
+AI_BASE_URL=http://host.docker.internal:20128/v1
+AI_API_KEY=api-key-9router-anda
+AI_MODEL=ollama/qwen2.5:7b
+
+# Opsional: failover otomatis ke Qwen lokal (Ollama/vLLM) bila 9Router padat/offline
+AI_FALLBACK_BASE_URL=http://host.docker.internal:11434/v1
+AI_FALLBACK_API_KEY=
+AI_FALLBACK_MODEL=qwen2.5:7b
+AI_ENABLE_TOOLS=true
+AI_TIMEOUT_SECONDS=45
+AI_MAX_TOKENS=600
+AI_TEMPERATURE=0.2
+```
+
+- **Keamanan AI:** Seluruh tool MCP bersifat 100% read-only (tanpa akses tulis/SQL/PII/tautan meeting privat), dilengkapi pre-filter anti prompt-injection, penghapus tag `<think>` Qwen3, output sanitizer, rate limit `/api/chat` (15/menit & 60/jam per IP), dan audit log di **`/admin/ai`**.
+- **Koneksi Klien MCP Eksternal (HTTP):** Arahkan klien MCP (Claude Desktop, Cursor, Antigravity, 9Router, n8n) ke `https://domain-anda.com/api/mcp` dengan header `Authorization: Bearer <MCP_AUTH_TOKEN>`.
+- **Koneksi Klien MCP Lokal (Stdio):** Jalankan `./app mcp:serve` (atau `go run . mcp:serve`).
+
+### 6. Penjadwalan (Cron Scheduler)
 
 Untuk menjalankan pengingat tagihan jatuh tempo harian (`08:00`), tambahkan cron di host:
 
@@ -288,6 +320,7 @@ go run . route:list      # Daftar seluruh route HTTP
 go run . migrate:status  # Status migrasi database
 go run . queue:work      # Jalankan worker antrean
 go run . schedule:run    # Jalankan tugas terjadwal yang jatuh tempo
+go run . mcp:serve       # Jalankan MCP Server Tiara Course via stdio (JSON-RPC 2.0)
 ```
 
 ---

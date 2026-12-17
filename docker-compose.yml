@@ -56,6 +56,20 @@ services:
       GOWA_BASIC_AUTH_PASSWORD: ${GOWA_BASIC_AUTH_PASSWORD:-}
       GOWA_DEVICE_ID: ${GOWA_DEVICE_ID:-}
       GOWA_WEBHOOK_SECRET: ${GOWA_WEBHOOK_SECRET:-}
+      MCP_ENABLED: ${MCP_ENABLED:-true}
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:-}
+      AI_CHAT_ENABLED: ${AI_CHAT_ENABLED:-true}
+      AI_PROVIDER_NAME: ${AI_PROVIDER_NAME:-9Router / Local Qwen}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_FALLBACK_BASE_URL: ${AI_FALLBACK_BASE_URL:-}
+      AI_FALLBACK_API_KEY: ${AI_FALLBACK_API_KEY:-}
+      AI_FALLBACK_MODEL: ${AI_FALLBACK_MODEL:-}
+      AI_ENABLE_TOOLS: ${AI_ENABLE_TOOLS:-true}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-45}
+      AI_MAX_TOKENS: ${AI_MAX_TOKENS:-600}
+      AI_TEMPERATURE: ${AI_TEMPERATURE:-0.2}
     depends_on:
       postgres:
         condition: service_healthy
@@ -69,6 +83,8 @@ services:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "${APP_PORT:-8000}:8000"
     environment: *app-env

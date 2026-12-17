@@ -10,6 +10,8 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	adminai "app/handlers/admin/ai"
+	adminaitests "app/handlers/admin/aitests"
 	adminclasses "app/handlers/admin/classes"
 	admindashboard "app/handlers/admin/dashboard"
 	adminexports "app/handlers/admin/exports"
@@ -161,6 +163,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 			route.Get("/whatsapp", adminwhatsapp.Index).WithHead(head.Head{Title: "Bot WhatsApp (GOWA)"}).Name("whatsapp.index")
 			route.Post("/whatsapp/test", adminwhatsapptests.Store).Name("whatsapp.test")
+
+			route.Get("/ai", adminai.Index).WithHead(head.Head{Title: "AI Live Chat & MCP Server"}).Name("ai.index")
+			route.Post("/ai/test", adminaitests.Store).Name("ai.test")
 
 			route.Resource("testimonials", routing.Resource{
 				Store:   admintestimonials.Store,

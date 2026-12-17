@@ -214,6 +214,39 @@ export interface WhatsappLog {
     created_at: string;
 }
 
+export interface AiChatLog {
+    id: number;
+    session_id: string;
+    ip_hash: string | null;
+    user_message: string;
+    assistant_reply: string;
+    provider: string | null;
+    model: string | null;
+    tools_used: string | null;
+    status: 'completed' | 'blocked' | 'fallback' | 'failed';
+    latency_ms: number;
+    error_message: string | null;
+    created_at: string;
+}
+
+export interface MCPToolInfo {
+    name: string;
+    title?: string;
+    description: string;
+    annotations?: {
+        readOnlyHint?: boolean;
+        destructiveHint?: boolean;
+        idempotentHint?: boolean;
+    };
+}
+
+export interface MCPResourceInfo {
+    uri: string;
+    name: string;
+    description: string;
+    mimeType: string;
+}
+
 export interface LandingContent {
     id?: number;
     hero_badge: string;
@@ -258,6 +291,7 @@ export interface SharedPageProps {
     flash?: {
         toast?: string;
         error?: string;
+        aiTestResult?: unknown;
     };
 }
 

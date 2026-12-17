@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/services"
 )
 
 func Show(r *web.Request) *web.Response {
@@ -76,6 +77,7 @@ func Show(r *web.Request) *web.Response {
 		"landing":        landing,
 		"testimonials":   testimonials,
 		"faqs":           faqs,
+		"aiChatEnabled":  services.From(r).AI.IsEnabled(),
 	})
 }
 

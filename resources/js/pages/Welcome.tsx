@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import BrandLogo from '../components/BrandLogo';
+import LandingAiChat from '../components/LandingAiChat';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import type { FAQ, LandingContent, Program, SharedPageProps, Testimonial } from '../types/course';
 import { buildWhatsappHref, formatRupiah } from '../types/course';
@@ -24,6 +25,7 @@ interface WelcomeProps {
     landing: LandingContent;
     testimonials?: Testimonial[];
     faqs?: FAQ[];
+    aiChatEnabled?: boolean;
 }
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -48,7 +50,13 @@ const heroItem = {
     },
 };
 
-export default function Welcome({ programs, landing, testimonials = [], faqs = [] }: WelcomeProps) {
+export default function Welcome({
+    programs,
+    landing,
+    testimonials = [],
+    faqs = [],
+    aiChatEnabled = true,
+}: WelcomeProps) {
     const page = usePage<SharedPageProps>();
     const user = page.props.auth?.user ?? null;
     const [openFaqId, setOpenFaqId] = useState<number | null>(faqs.length > 0 ? faqs[0].id || 1 : null);
@@ -834,6 +842,10 @@ export default function Welcome({ programs, landing, testimonials = [], faqs = [
                         </div>
                     </div>
                 </footer>
+
+                {aiChatEnabled && (
+                    <LandingAiChat whatsappHref={whatsappHref} contactWhatsapp={landing.contact_whatsapp} />
+                )}
             </div>
         </MotionConfig>
     );

@@ -5,6 +5,7 @@ import {
     Award,
     BookMarked,
     BookOpen,
+    Bot,
     CheckCircle2,
     ClipboardCheck,
     ClipboardList,
@@ -122,6 +123,11 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
             href: '/admin/whatsapp',
             label: 'Bot WhatsApp',
             icon: <MessageCircle className="h-4 w-4 shrink-0" />,
+        },
+        {
+            href: '/admin/ai',
+            label: 'AI & MCP Server',
+            icon: <Bot className="h-4 w-4 shrink-0" />,
         },
     ];
 

@@ -141,7 +141,7 @@ export default function CreateRegistration({
 
     if (programs.length === 0) {
         return (
-            <AppLayout title="Formulir Pendaftaran">
+            <AppLayout title="Daftar Les Bahasa Inggris Online">
                 <div className="mx-auto max-w-xl rounded-2xl border border-stone-200 bg-white p-8 text-center dark:border-stone-800 dark:bg-surface-dark">
                     <h1 className="text-xl font-bold tracking-tight text-ink dark:text-white">
                         Pendaftaran Belum Dibuka
@@ -165,7 +165,7 @@ export default function CreateRegistration({
         : 0;
 
     return (
-        <AppLayout title="Formulir Pendaftaran">
+        <AppLayout title="Daftar Les Bahasa Inggris Online">
             <div className="grid gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-8">
                     <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8 dark:border-stone-800 dark:bg-surface-dark">

@@ -1,0 +1,28 @@
+{
+    "name": "Tiara Course — Kursus Bahasa Inggris Online",
+    "short_name": "Tiara Course",
+    "description": "Kursus bahasa Inggris online interaktif via Zoom & Google Meet untuk anak, remaja, dan dewasa.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#FAF8F4",
+    "theme_color": "#164B38",
+    "lang": "id",
+    "icons": [
+        {
+            "src": "/favicon-32x32.png",
+            "sizes": "32x32",
+            "type": "image/png"
+        },
+        {
+            "src": "/apple-touch-icon.png",
+            "sizes": "180x180",
+            "type": "image/png"
+        },
+        {
+            "src": "/images/logo.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

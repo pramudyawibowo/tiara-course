@@ -155,7 +155,7 @@ export default function PlacementTestShow() {
     }
 
     return (
-        <AppLayout title="Placement Test Bahasa Inggris">
+        <AppLayout title="Placement Test Bahasa Inggris Gratis">
             <div className="mx-auto max-w-3xl">
                 <div className="border-b border-stone-200 pb-6 dark:border-stone-800">
                     <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">

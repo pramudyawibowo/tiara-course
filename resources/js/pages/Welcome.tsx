@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { AnimatePresence, MotionConfig, motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import {
     ArrowRight,
@@ -113,15 +113,16 @@ export default function Welcome({ programs, landing, testimonials = [], faqs = [
     return (
         <MotionConfig reducedMotion="user">
             <div className="min-h-screen bg-paper text-ink transition-colors dark:bg-ink-dark dark:text-stone-100">
-                <Head title="Tiara Course — Kursus Bahasa Inggris Online" />
-
                 <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-paper/90 backdrop-blur-md dark:border-stone-800/80 dark:bg-ink-dark/90">
                     <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-                        <Link href="/" className="group inline-flex items-center">
+                        <Link href="/" className="group inline-flex items-center" aria-label="Tiara Course — Beranda">
                             <BrandLogo className="transition-transform duration-200 group-hover:scale-[1.01]" />
                         </Link>
 
-                        <nav className="hidden items-center gap-7 text-sm font-medium text-stone-600 md:flex dark:text-stone-300">
+                        <nav
+                            aria-label="Navigasi utama"
+                            className="hidden items-center gap-7 text-sm font-medium text-stone-600 md:flex dark:text-stone-300"
+                        >
                             <a
                                 href="#keunggulan"
                                 className="transition-colors hover:text-forest-700 dark:hover:text-forest-300"
@@ -280,6 +281,10 @@ export default function Welcome({ programs, landing, testimonials = [], faqs = [
                                             style={{ y: heroImageY }}
                                             src={landing.hero_image_url}
                                             alt="Suasana belajar bahasa Inggris online di Tiara Course"
+                                            width={1200}
+                                            height={900}
+                                            fetchPriority="high"
+                                            decoding="async"
                                             className="aspect-[4/3] w-full scale-[1.03] object-cover"
                                         />
                                     </div>
@@ -315,6 +320,10 @@ export default function Welcome({ programs, landing, testimonials = [], faqs = [
                                         <img
                                             src={landing.about_image_url}
                                             alt="Metode pembelajaran interaktif Tiara Course"
+                                            width={1200}
+                                            height={900}
+                                            loading="lazy"
+                                            decoding="async"
                                             className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
                                         />
                                     </div>

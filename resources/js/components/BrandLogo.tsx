@@ -22,6 +22,9 @@ export default function BrandLogo({
             <img
                 src="/images/logo.png"
                 alt="Logo Tiara Course"
+                width={44}
+                height={44}
+                decoding="async"
                 className={`${sizeMap[size]} shrink-0 object-cover shadow-xs ring-1 ring-black/5 dark:ring-white/10`}
             />
             {showText && (

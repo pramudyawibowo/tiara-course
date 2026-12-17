@@ -11,8 +11,11 @@ import (
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/head"
+	"go.laravel.com/head/jsonld"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/urls"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -173,6 +176,24 @@ func Create(r *web.Request) *web.Response {
 		placementScore = &query.Score
 	}
 
+	pageURL := urls.To(r, "/register")
+	desc := "Daftar kursus bahasa Inggris online di Tiara Course. Pilih program kelas kelompok kecil via Zoom & Google Meet dengan paket pertemuan fleksibel dan pemantauan wali murid."
+	head.Merge(r, head.Head{
+		Title:       "Daftar Les Bahasa Inggris Online",
+		Description: desc,
+		Schemas: []head.Schema{
+			jsonld.WebPage{
+				Name:        "Formulir Pendaftaran Les — Tiara Course",
+				Description: desc,
+				URL:         pageURL,
+			},
+			jsonld.Breadcrumbs{
+				{Name: "Beranda", URL: urls.To(r, "/")},
+				{Name: "Daftar Les", URL: pageURL},
+			},
+		},
+	})
+
 	return inertia.Render("Registrations/Create", inertia.Props{
 		"programs":          programs,
 		"selectedProgramId": selectedProgramID,
@@ -245,6 +266,12 @@ func Status(r *web.Request) *web.Response {
 			registration = &found
 		}
 	}
+
+	head.Merge(r, head.Head{
+		Title:       "Cek Status Pendaftaran",
+		Description: "Lacak status persetujuan pendaftaran dan penempatan kelas Anda di Tiara Course menggunakan kode pendaftaran.",
+		Robots:      "noindex, follow",
+	})
 
 	return inertia.Render("Registrations/Status", inertia.Props{
 		"code":         code,

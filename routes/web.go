@@ -5,6 +5,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/head"
 	laravelmw "go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
@@ -27,6 +28,7 @@ import (
 	"app/handlers/placement"
 	"app/handlers/profile"
 	"app/handlers/registrations"
+	"app/handlers/seo"
 	"app/handlers/sessions"
 	teacherclasses "app/handlers/teacher/classes"
 	teacherdashboard "app/handlers/teacher/dashboard"
@@ -41,6 +43,9 @@ import (
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
+	route.Get("/robots.txt", seo.Robots).Name("seo.robots")
+	route.Get("/sitemap.xml", seo.Sitemap).Name("seo.sitemap")
+
 	route.Get("/", welcome.Show).Name("home")
 	route.Get("/placement-test", placement.Show).Name("placement.show")
 
@@ -52,37 +57,49 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/status", registrations.Status).Name("status")
 	})
 
-	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
-		route.Get("/login", sessions.Create).Name("login")
+	route.Middleware(auth.RedirectIfAuthenticated{}).WithHead(head.Head{
+		Robots: "noindex, nofollow",
+	}).Group(func(route *routing.Router) {
+		route.Get("/login", sessions.Create).WithHead(head.Head{
+			Title:       "Masuk Portal",
+			Description: "Masuk ke Portal Tiara Course untuk Admin, Guru, Murid, dan Wali Murid.",
+		}).Name("login")
 		route.Post("/login", sessions.Store).
 			Middleware(laravelmw.ThrottlePerMinute(10).WithBucket("login")).
 			Name("login.store")
 
-		route.Get("/forgot-password", passwords.Create).Name("password.request")
+		route.Get("/forgot-password", passwords.Create).WithHead(head.Head{
+			Title:       "Lupa Password",
+			Description: "Minta tautan reset password akun Tiara Course Anda.",
+		}).Name("password.request")
 		route.Post("/forgot-password", passwords.Store).
 			Middleware(laravelmw.ThrottlePerMinute(5).WithBucket("password-reset")).
 			Name("password.email")
-		route.Get("/reset-password/{token}", passwords.Edit).Name("password.reset")
+		route.Get("/reset-password/{token}", passwords.Edit).WithHead(head.Head{
+			Title: "Reset Password",
+		}).Name("password.reset")
 		route.Post("/reset-password", passwords.Update).
 			Middleware(laravelmw.ThrottlePerMinute(10).WithBucket("password-reset")).
 			Name("password.update")
 	})
 
-	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+	route.Middleware(auth.Authenticate{}).WithHead(head.Head{
+		Robots: "noindex, nofollow",
+	}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
-		route.Get("/dashboard", dashboard.Show).Name("dashboard")
-		route.Get("/guide", guide.Show).Name("guide.show")
+		route.Get("/dashboard", dashboard.Show).WithHead(head.Head{Title: "Portal Belajar"}).Name("dashboard")
+		route.Get("/guide", guide.Show).WithHead(head.Head{Title: "Buku Pedoman"}).Name("guide.show")
 
-		route.Get("/settings/profile", profile.Edit).Name("profile.edit")
+		route.Get("/settings/profile", profile.Edit).WithHead(head.Head{Title: "Pengaturan Akun"}).Name("profile.edit")
 		route.Put("/settings/profile", profile.Update).Name("profile.update")
 		route.Put("/settings/password", userpasswords.Update).Name("profile.password")
 
-		route.Get("/invoices/{invoice}", invoices.Show).Name("invoices.show")
+		route.Get("/invoices/{invoice}", invoices.Show).WithHead(head.Head{Title: "Kuitansi Pembayaran"}).Name("invoices.show")
 		route.Post("/invoices/{invoice}/proof", invoices.UploadProof).Name("invoices.proof")
 
 		route.Prefix("/teacher").Name("teacher.").Middleware(middleware.RequireTeacher{}).Group(func(route *routing.Router) {
-			route.Get("/", teacherdashboard.Show).Name("dashboard")
-			route.Get("/classes/{class}", teacherclasses.Show).Name("classes.show")
+			route.Get("/", teacherdashboard.Show).WithHead(head.Head{Title: "Dashboard Guru"}).Name("dashboard")
+			route.Get("/classes/{class}", teacherclasses.Show).WithHead(head.Head{Title: "Kelola Kelas"}).Name("classes.show")
 			route.Put("/classes/{class}", teacherclasses.Update).Name("classes.update")
 
 			route.Post("/classes/{class}/sessions", teachersessions.Store).Name("sessions.store")

@@ -1,11 +1,14 @@
 package bootstrap
 
 import (
+	"net/http"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
@@ -39,6 +42,54 @@ func Options() laravel.Options {
 			})
 		},
 		Views: resources.Views,
+
+		Head: head.Config{
+			Defaults: head.Head{
+				Title:         "Tiara Course — Kursus Bahasa Inggris Online Interaktif",
+				TitleTemplate: "%s — Tiara Course",
+				Description:   "Tiara Course adalah kursus bahasa Inggris online interaktif via Zoom & Google Meet untuk anak, remaja, dan dewasa. Tersedia kelas uji coba, placement test gratis, dan portal pantauan wali murid.",
+				Canonical:     head.CurrentURL(),
+				Type:          "website",
+				SiteName:      "Tiara Course",
+				TwitterCard:   "summary_large_image",
+				Images: []head.Image{
+					{
+						URL:    "/images/hero-english.jpg",
+						Alt:    "Tiara Course — Kursus Bahasa Inggris Online Interaktif",
+						Width:  1200,
+						Height: 800,
+					},
+				},
+				Meta: map[string]string{
+					"og:locale": "id_ID",
+					"keywords":  "kursus bahasa inggris online, les bahasa inggris anak, les bahasa inggris SD SMP SMA, belajar speaking online, persiapan TOEFL IELTS, Tiara Course",
+					"author":    "Tiara Course",
+				},
+				ThemeColors: []head.ThemeColor{
+					{Color: "#164B38"},
+					{Color: "#101513", Media: head.Dark},
+				},
+				Icons: []head.Icon{
+					{Href: "/favicon.ico", Sizes: "any"},
+					{Href: "/favicon-32x32.png", Type: "image/png", Sizes: "32x32"},
+					head.AppleTouchIcon("/apple-touch-icon.png", "180x180"),
+				},
+				Manifest:   "/site.webmanifest",
+				Preconnect: []string{"https://fonts.bunny.net"},
+			},
+			Errors: func(status int) head.Head {
+				if status == http.StatusNotFound {
+					return head.Head{
+						Title:       "Halaman Tidak Ditemukan",
+						Description: "Halaman yang Anda cari tidak ditemukan di Tiara Course.",
+						Robots:      "noindex, follow",
+					}
+				}
+				return head.Head{
+					Robots: "noindex, follow",
+				}
+			},
+		},
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,

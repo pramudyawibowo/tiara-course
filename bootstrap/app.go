@@ -2,6 +2,7 @@ package bootstrap
 
 import (
 	"net/http"
+	"strings"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
@@ -19,14 +20,36 @@ import (
 	"app/database/seeders"
 	"app/jobs"
 	"app/listeners"
+	"app/middleware"
 	"app/models"
 	"app/resources"
 	"app/routes"
 	"app/services"
 )
 
+var defaultTrustedProxies = []string{
+	"127.0.0.0/8",
+	"::1/128",
+	"10.0.0.0/8",
+	"172.16.0.0/12",
+	"192.168.0.0/16",
+	"100.64.0.0/10",
+	"fc00::/7",
+}
+
 func Options() laravel.Options {
+	var (
+		trustedProxies    []string
+		hasTrustedProxies bool
+	)
+
 	return laravel.Options{
+		Configure: func(_ *config.Config, env *config.Env) {
+			if raw := strings.TrimSpace(env.String("TRUSTED_PROXIES", "")); raw != "" {
+				hasTrustedProxies = true
+				trustedProxies = parseTrustedProxies(raw)
+			}
+		},
 		Routes: laravel.Routes{
 			Web:      routes.Web,
 			API:      routes.API,
@@ -34,6 +57,14 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			switch {
+			case hasTrustedProxies:
+				m.Proxies = trustedProxies
+			case len(m.Proxies) == 0:
+				m.Proxies = defaultTrustedProxies
+			}
+
+			m.Web.Prepend(middleware.UpgradeHTTPSRedirects{})
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{
@@ -192,4 +223,19 @@ func countPendingGrades(r *web.Request, user *models.User) (int, error) {
 		}
 	}
 	return count, nil
+}
+
+func parseTrustedProxies(raw string) []string {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case "", "none", "false", "off":
+		return nil
+	}
+
+	var proxies []string
+	for part := range strings.SplitSeq(raw, ",") {
+		if trimmed := strings.TrimSpace(part); trimmed != "" {
+			proxies = append(proxies, trimmed)
+		}
+	}
+	return proxies
 }

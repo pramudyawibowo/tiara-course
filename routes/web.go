@@ -115,7 +115,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		})
 
 		route.Prefix("/admin").Name("admin.").Middleware(middleware.RequireAdmin{}).Group(func(route *routing.Router) {
-			route.Get("/", admindashboard.Show).Name("dashboard")
+			route.Get("/", admindashboard.Show).WithHead(head.Head{Title: "Dashboard Admin"}).Name("dashboard")
 
 			route.Resource("users", routing.Resource{
 				Index:   adminusers.Index,

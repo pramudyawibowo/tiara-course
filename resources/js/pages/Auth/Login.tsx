@@ -13,6 +13,7 @@ const demoAccounts = [
 
 export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
+    const [networkError, setNetworkError] = useState<string | null>(null);
 
     const form = useForm({
         email: '',
@@ -22,7 +23,13 @@ export default function Login() {
 
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
-        form.post('/login');
+        setNetworkError(null);
+        form.post('/login', {
+            onNetworkError: () => {
+                setNetworkError('Gagal terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.');
+                return false;
+            },
+        });
     }
 
     function fillDemo(email: string) {
@@ -49,6 +56,14 @@ export default function Login() {
                     </p>
 
                     <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                        {networkError && (
+                            <div
+                                role="alert"
+                                className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/60 dark:text-rose-200"
+                            >
+                                {networkError}
+                            </div>
+                        )}
                         <div>
                             <label
                                 htmlFor="email"

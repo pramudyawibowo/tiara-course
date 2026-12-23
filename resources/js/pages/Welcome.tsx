@@ -770,7 +770,11 @@ export default function Welcome({
                     </section>
                 </main>
 
-                <footer className="border-t border-stone-200 bg-white py-10 dark:border-stone-800 dark:bg-surface-dark">
+                <footer
+                    className={`border-t border-stone-200 bg-white pt-10 dark:border-stone-800 dark:bg-surface-dark ${
+                        aiChatEnabled ? 'pb-28' : 'pb-10'
+                    }`}
+                >
                     <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-8 px-4 sm:px-6">
                         <div className="max-w-sm">
                             <BrandLogo size="sm" showSubtitle={false} />

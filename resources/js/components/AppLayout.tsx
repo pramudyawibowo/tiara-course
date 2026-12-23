@@ -369,7 +369,11 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                     {sidebarContent}
                 </aside>
 
-                <main className="min-w-0 flex-1 px-4 py-7 sm:px-8 lg:py-9 print:p-0">
+                <main
+                    className={`min-w-0 flex-1 px-4 pt-7 sm:px-8 lg:pt-9 print:p-0 ${
+                        user?.role === 'admin' ? 'pb-28' : 'pb-7 lg:pb-9'
+                    }`}
+                >
                     <div className="mx-auto max-w-6xl">
                         <AnimatePresence>
                             {showBanner && toast && (

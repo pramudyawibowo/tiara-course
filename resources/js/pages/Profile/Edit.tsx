@@ -2,6 +2,8 @@ import { useForm, usePage } from '@inertiajs/react';
 import { Eye, EyeOff, Lock, Save, User as UserIcon } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '../../components/AppLayout';
+import WhatsappPhoneInput from '../../components/WhatsappPhoneInput';
+import { validateWhatsappPhone } from '../../lib/whatsapp';
 import type { SharedPageProps } from '../../types/course';
 
 const inputClass =
@@ -28,6 +30,11 @@ export default function ProfileEdit() {
 
     function handleUpdateProfile(e: React.FormEvent) {
         e.preventDefault();
+        const phoneErr = validateWhatsappPhone(profileForm.data.phone, !phoneOptional);
+        if (phoneErr) {
+            profileForm.setError('phone', phoneErr);
+            return;
+        }
         profileForm.transform((d) => ({
             ...d,
             phone: d.phone.trim() || null,
@@ -89,23 +96,23 @@ export default function ProfileEdit() {
                             <label htmlFor="profile_phone" className={labelClass}>
                                 {phoneOptional ? 'No. WhatsApp (Opsional — terhubung ke Wali)' : 'No. WhatsApp *'}
                             </label>
-                            <input
+                            <WhatsappPhoneInput
                                 id="profile_phone"
-                                type="text"
                                 required={!phoneOptional}
-                                placeholder="0812-xxxx-xxxx"
+                                placeholder="0812-3456-7890"
                                 value={profileForm.data.phone}
-                                onChange={(e) => profileForm.setData('phone', e.target.value)}
+                                onChange={(val) => {
+                                    profileForm.clearErrors('phone');
+                                    profileForm.setData('phone', val);
+                                }}
                                 className={inputClass}
+                                serverError={profileForm.errors.phone}
+                                helperText={
+                                    phoneOptional
+                                        ? 'Boleh kosong jika belum memiliki WA pribadi; notifikasi tetap masuk ke WA Wali Murid.'
+                                        : 'Digunakan untuk menerima notifikasi otomatis & perintah bot WhatsApp (jadwal, tagihan, nilai).'
+                                }
                             />
-                            <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
-                                {phoneOptional
-                                    ? 'Boleh kosong jika belum memiliki WA pribadi; notifikasi tetap masuk ke WA Wali Murid.'
-                                    : 'Digunakan untuk menerima notifikasi otomatis & perintah bot WhatsApp (jadwal, tagihan, nilai).'}
-                            </p>
-                            {profileForm.errors.phone && (
-                                <p className="mt-1 text-xs text-rose-600">{profileForm.errors.phone}</p>
-                            )}
                         </div>
                         <div className="sm:col-span-2">
                             <label className={labelClass}>Email Login</label>

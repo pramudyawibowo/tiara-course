@@ -12,11 +12,24 @@ func NormalizePhone(raw string) (string, bool) {
 		return "", false
 	}
 
+	isJID := strings.Contains(cleaned, "@")
 	if at := strings.IndexByte(cleaned, '@'); at >= 0 {
 		cleaned = cleaned[:at]
 	}
 	if colon := strings.IndexByte(cleaned, ':'); colon >= 0 {
 		cleaned = cleaned[:colon]
+	}
+
+	if !isJID {
+		for idx, r := range cleaned {
+			switch {
+			case r >= '0' && r <= '9':
+			case r == '+' && idx == 0:
+			case r == ' ' || r == '-' || r == '(' || r == ')' || r == '.':
+			default:
+				return "", false
+			}
+		}
 	}
 
 	var digits strings.Builder
@@ -28,11 +41,22 @@ func NormalizePhone(raw string) (string, bool) {
 	}
 
 	num := digits.String()
+	if num == "" || strings.HasPrefix(num, "00") {
+		return "", false
+	}
+
 	if strings.HasPrefix(num, "0") {
 		num = "62" + num[1:]
 	}
 
-	if len(num) < 9 || len(num) > 15 {
+	if strings.HasPrefix(num, "62") {
+		if !strings.HasPrefix(num, "628") || len(num) < 11 || len(num) > 15 {
+			return "", false
+		}
+		return num, true
+	}
+
+	if len(num) < 10 || len(num) > 15 {
 		return "", false
 	}
 

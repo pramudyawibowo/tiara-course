@@ -19,6 +19,8 @@ import {
 import { useMemo, useState } from 'react';
 import AdminGuide from '../../../components/AdminGuide';
 import AppLayout from '../../../components/AppLayout';
+import WhatsappPhoneInput from '../../../components/WhatsappPhoneInput';
+import { validateWhatsappPhone } from '../../../lib/whatsapp';
 import type { WhatsappLog } from '../../../types/course';
 import { formatDateID } from '../../../types/course';
 
@@ -153,6 +155,11 @@ export default function AdminWhatsApp({ config, status, webhookUrl, stats, logs 
 
     function handleSendTest(e: React.FormEvent) {
         e.preventDefault();
+        const phoneErr = validateWhatsappPhone(testForm.data.phone, true);
+        if (phoneErr) {
+            testForm.setError('phone', phoneErr);
+            return;
+        }
         testForm.post('/admin/whatsapp/test', {
             preserveScroll: true,
         });
@@ -396,18 +403,18 @@ export default function AdminWhatsApp({ config, status, webhookUrl, stats, logs 
                                     <label htmlFor="wa_test_phone" className={labelClass}>
                                         Nomor WhatsApp Tujuan *
                                     </label>
-                                    <input
+                                    <WhatsappPhoneInput
                                         id="wa_test_phone"
-                                        type="text"
                                         required
-                                        placeholder="0812-xxxx-xxxx atau 62812xxxx"
+                                        placeholder="0812-3456-7890 atau 6281234567890"
                                         value={testForm.data.phone}
-                                        onChange={(e) => testForm.setData('phone', e.target.value)}
+                                        onChange={(val) => {
+                                            testForm.clearErrors('phone');
+                                            testForm.setData('phone', val);
+                                        }}
                                         className={inputClass}
+                                        serverError={testForm.errors.phone}
                                     />
-                                    {testForm.errors.phone && (
-                                        <p className="mt-1 text-xs text-rose-600">{testForm.errors.phone}</p>
-                                    )}
                                 </div>
                                 <div>
                                     <label htmlFor="wa_test_message" className={labelClass}>

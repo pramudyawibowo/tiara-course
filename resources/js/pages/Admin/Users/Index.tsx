@@ -7,6 +7,8 @@ import AppLayout from '../../../components/AppLayout';
 import ConfirmModal from '../../../components/ConfirmModal';
 import Select from '../../../components/Select';
 import type { SelectOption } from '../../../components/Select';
+import WhatsappPhoneInput from '../../../components/WhatsappPhoneInput';
+import { validateWhatsappPhone } from '../../../lib/whatsapp';
 import type { SharedPageProps, User } from '../../../types/course';
 
 interface GuardianOption {
@@ -162,6 +164,11 @@ export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
 
     function handleCreate(e: React.FormEvent) {
         e.preventDefault();
+        const phoneErr = validateWhatsappPhone(createForm.data.phone, !createPhoneOptional);
+        if (phoneErr) {
+            createForm.setError('phone', phoneErr);
+            return;
+        }
         createForm.transform((data) => ({
             ...data,
             phone: data.phone.trim() || null,
@@ -188,6 +195,11 @@ export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
     function handleUpdate(e: React.FormEvent) {
         e.preventDefault();
         if (!editingUser) return;
+        const phoneErr = validateWhatsappPhone(editForm.data.phone, !editPhoneOptional);
+        if (phoneErr) {
+            editForm.setError('phone', phoneErr);
+            return;
+        }
         editForm.transform((data) => ({
             ...data,
             phone: data.phone.trim() || null,
@@ -339,18 +351,19 @@ export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
                             <label htmlFor="new_user_phone" className={labelClass}>
                                 {createPhoneOptional ? 'No. WhatsApp (Opsional)' : 'No. WhatsApp *'}
                             </label>
-                            <input
+                            <WhatsappPhoneInput
                                 id="new_user_phone"
-                                type="text"
                                 required={!createPhoneOptional}
-                                placeholder="0812-xxxx-xxxx"
+                                placeholder="0812-3456-7890"
                                 value={createForm.data.phone}
-                                onChange={(e) => createForm.setData('phone', e.target.value)}
+                                onChange={(val) => {
+                                    createForm.clearErrors('phone');
+                                    createForm.setData('phone', val);
+                                }}
                                 className={fieldClass}
+                                serverError={createForm.errors.phone}
+                                showValidHint={false}
                             />
-                            {createForm.errors.phone && (
-                                <p className="mt-1 text-xs text-rose-600">{createForm.errors.phone}</p>
-                            )}
                         </div>
 
                         <div>
@@ -661,16 +674,17 @@ export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
                                     <label className={labelClass}>
                                         {editPhoneOptional ? 'No. WhatsApp (Opsional — ada Wali)' : 'No. WhatsApp *'}
                                     </label>
-                                    <input
-                                        type="text"
+                                    <WhatsappPhoneInput
                                         required={!editPhoneOptional}
+                                        placeholder="0812-3456-7890"
                                         value={editForm.data.phone}
-                                        onChange={(e) => editForm.setData('phone', e.target.value)}
+                                        onChange={(val) => {
+                                            editForm.clearErrors('phone');
+                                            editForm.setData('phone', val);
+                                        }}
                                         className={fieldClass}
+                                        serverError={editForm.errors.phone}
                                     />
-                                    {editForm.errors.phone && (
-                                        <p className="mt-1 text-xs text-rose-600">{editForm.errors.phone}</p>
-                                    )}
                                 </div>
 
                                 <div>

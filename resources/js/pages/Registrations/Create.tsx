@@ -5,6 +5,8 @@ import { useMemo } from 'react';
 import AppLayout from '../../components/AppLayout';
 import Select from '../../components/Select';
 import type { SelectOption } from '../../components/Select';
+import WhatsappPhoneInput from '../../components/WhatsappPhoneInput';
+import { validateWhatsappPhone } from '../../lib/whatsapp';
 import type { Program, SharedPageProps } from '../../types/course';
 import { formatRupiah } from '../../types/course';
 
@@ -125,6 +127,17 @@ export default function CreateRegistration({
 
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        const studentPhoneErr = validateWhatsappPhone(form.data.student_phone, !form.data.has_guardian);
+        const guardianPhoneErr = form.data.has_guardian
+            ? validateWhatsappPhone(form.data.guardian_phone, true)
+            : null;
+
+        if (studentPhoneErr || guardianPhoneErr) {
+            if (studentPhoneErr) form.setError('student_phone', studentPhoneErr);
+            if (guardianPhoneErr) form.setError('guardian_phone', guardianPhoneErr);
+            return;
+        }
+
         form.transform((data) => ({
             ...data,
             program_id: Number(data.program_id),
@@ -325,25 +338,23 @@ export default function CreateRegistration({
                                                 ? 'No. WhatsApp Murid (Opsional — sudah ada Wali)'
                                                 : 'No. WhatsApp Murid *'}
                                         </label>
-                                        <input
+                                        <WhatsappPhoneInput
                                             id="student_phone"
-                                            type="text"
                                             required={!form.data.has_guardian}
                                             value={form.data.student_phone}
-                                            onChange={(e) => form.setData('student_phone', e.target.value)}
-                                            placeholder="0812-xxxx-xxxx"
+                                            onChange={(val) => {
+                                                form.clearErrors('student_phone');
+                                                form.setData('student_phone', val);
+                                            }}
+                                            placeholder="0812-3456-7890"
                                             className={inputClass}
+                                            serverError={form.errors.student_phone}
+                                            helperText={
+                                                form.data.has_guardian
+                                                    ? 'Boleh dikosongkan jika murid belum punya HP/WhatsApp; seluruh notifikasi dikirim ke WA Wali.'
+                                                    : 'Wajib aktif di WhatsApp untuk notifikasi jadwal, tagihan, dan bot otomatis Tiara Course.'
+                                            }
                                         />
-                                        <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
-                                            {form.data.has_guardian
-                                                ? 'Boleh dikosongkan jika murid belum punya HP/WhatsApp; seluruh notifikasi dikirim ke WA Wali.'
-                                                : 'Wajib aktif di WhatsApp untuk notifikasi jadwal, tagihan, dan bot otomatis Tiara Course.'}
-                                        </p>
-                                        {form.errors.student_phone && (
-                                            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
-                                                {form.errors.student_phone}
-                                            </p>
-                                        )}
                                     </div>
 
                                     <div>
@@ -492,24 +503,19 @@ export default function CreateRegistration({
                                                     <label htmlFor="guardian_phone" className={labelClass}>
                                                         No. WhatsApp Wali *
                                                     </label>
-                                                    <input
+                                                    <WhatsappPhoneInput
                                                         id="guardian_phone"
-                                                        type="text"
                                                         required={form.data.has_guardian}
                                                         value={form.data.guardian_phone}
-                                                        onChange={(e) => form.setData('guardian_phone', e.target.value)}
-                                                        placeholder="0812-xxxx-xxxx"
+                                                        onChange={(val) => {
+                                                            form.clearErrors('guardian_phone');
+                                                            form.setData('guardian_phone', val);
+                                                        }}
+                                                        placeholder="0812-3456-7890"
                                                         className={inputClass}
+                                                        serverError={form.errors.guardian_phone}
+                                                        helperText="Wajib aktif di WhatsApp untuk notifikasi kelas, nilai, & tagihan."
                                                     />
-                                                    <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
-                                                        Wajib aktif di WhatsApp untuk notifikasi kelas, nilai, &amp;
-                                                        tagihan.
-                                                    </p>
-                                                    {form.errors.guardian_phone && (
-                                                        <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
-                                                            {form.errors.guardian_phone}
-                                                        </p>
-                                                    )}
                                                 </div>
                                             </div>
                                         </motion.div>

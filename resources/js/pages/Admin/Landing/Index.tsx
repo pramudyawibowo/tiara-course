@@ -18,6 +18,8 @@ import AppLayout from '../../../components/AppLayout';
 import ConfirmModal from '../../../components/ConfirmModal';
 import Select from '../../../components/Select';
 import type { SelectOption } from '../../../components/Select';
+import WhatsappPhoneInput from '../../../components/WhatsappPhoneInput';
+import { validateWhatsappPhone } from '../../../lib/whatsapp';
 import type { FAQ, LandingContent, Testimonial } from '../../../types/course';
 
 interface AdminLandingProps {
@@ -118,6 +120,11 @@ export default function AdminLanding({ landing, defaults, testimonials, faqs }: 
 
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        const waErr = validateWhatsappPhone(form.data.contact_whatsapp, true);
+        if (waErr) {
+            form.setError('contact_whatsapp', waErr);
+            return;
+        }
         form.post('/admin/landing', {
             forceFormData: true,
             preserveScroll: true,
@@ -670,16 +677,18 @@ export default function AdminLanding({ landing, defaults, testimonials, faqs }: 
                                 <label htmlFor="contact_whatsapp" className={labelClass}>
                                     Nomor WhatsApp *
                                 </label>
-                                <input
+                                <WhatsappPhoneInput
                                     id="contact_whatsapp"
-                                    type="text"
                                     required
                                     placeholder="0812-3456-7890"
                                     value={form.data.contact_whatsapp}
-                                    onChange={(e) => form.setData('contact_whatsapp', e.target.value)}
+                                    onChange={(val) => {
+                                        form.clearErrors('contact_whatsapp');
+                                        form.setData('contact_whatsapp', val);
+                                    }}
                                     className={inputClass}
+                                    serverError={form.errors.contact_whatsapp}
                                 />
-                                {renderError('contact_whatsapp')}
                             </div>
                             <div>
                                 <label htmlFor="contact_email" className={labelClass}>

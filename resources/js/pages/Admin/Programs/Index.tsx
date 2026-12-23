@@ -6,6 +6,7 @@ import { NumericFormat } from 'react-number-format';
 import AdminGuide from '../../../components/AdminGuide';
 import AppLayout from '../../../components/AppLayout';
 import ConfirmModal from '../../../components/ConfirmModal';
+import ScheduleGridPicker from '../../../components/ScheduleGridPicker';
 import Select from '../../../components/Select';
 import type { SelectOption } from '../../../components/Select';
 import type { CourseClass, Program, User } from '../../../types/course';
@@ -243,6 +244,10 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
     function handleCreateClass(e: React.FormEvent) {
         e.preventDefault();
         if (classForm.data.program_id <= 0) return;
+        if (!classForm.data.schedule_days.trim() || !classForm.data.schedule_time.trim()) {
+            classForm.setError('schedule_days', 'Pilih minimal satu hari dan jam belajar pada jadwal.');
+            return;
+        }
         classForm.transform((data) => ({
             ...data,
             program_id: Number(data.program_id),
@@ -268,6 +273,10 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
     function handleUpdateClass(e: React.FormEvent) {
         e.preventDefault();
         if (!editingClass) return;
+        if (!editClassForm.data.schedule_days.trim() || !editClassForm.data.schedule_time.trim()) {
+            editClassForm.setError('schedule_days', 'Pilih minimal satu hari dan jam belajar pada jadwal.');
+            return;
+        }
         editClassForm.transform((data) => ({
             ...data,
             program_id: Number(data.program_id),
@@ -642,44 +651,23 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                                 )}
                             </div>
 
-                            <div>
-                                <label htmlFor="new_class_days" className={labelClass}>
-                                    Hari Belajar *
-                                </label>
-                                <input
-                                    id="new_class_days"
-                                    type="text"
-                                    required
-                                    placeholder="Mis. Senin & Rabu"
-                                    value={classForm.data.schedule_days}
-                                    onChange={(e) => classForm.setData('schedule_days', e.target.value)}
-                                    className={fieldClass}
-                                />
-                                {classForm.errors.schedule_days && (
-                                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
-                                        {classForm.errors.schedule_days}
-                                    </p>
-                                )}
-                            </div>
-
-                            <div>
-                                <label htmlFor="new_class_time" className={labelClass}>
-                                    Jam Belajar *
-                                </label>
-                                <input
-                                    id="new_class_time"
-                                    type="text"
-                                    required
-                                    placeholder="Mis. 15:30 - 17:00 WIB"
-                                    value={classForm.data.schedule_time}
-                                    onChange={(e) => classForm.setData('schedule_time', e.target.value)}
-                                    className={fieldClass}
-                                />
-                                {classForm.errors.schedule_time && (
-                                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
-                                        {classForm.errors.schedule_time}
-                                    </p>
-                                )}
+                            <div className="sm:col-span-2">
+                                <span className={labelClass}>Hari &amp; Jam Belajar *</span>
+                                <div className="mt-1.5">
+                                    <ScheduleGridPicker
+                                        scheduleDays={classForm.data.schedule_days}
+                                        scheduleTime={classForm.data.schedule_time}
+                                        onChange={(days, time) => {
+                                            classForm.clearErrors('schedule_days', 'schedule_time');
+                                            classForm.setData((prev) => ({
+                                                ...prev,
+                                                schedule_days: days,
+                                                schedule_time: time,
+                                            }));
+                                        }}
+                                        error={classForm.errors.schedule_days || classForm.errors.schedule_time}
+                                    />
+                                </div>
                             </div>
 
                             <div>
@@ -1227,7 +1215,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.96, y: 8 }}
                             transition={{ duration: 0.16 }}
-                            className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl dark:border-stone-800 dark:bg-surface-dark"
+                            className="relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl dark:border-stone-800 dark:bg-surface-dark"
                         >
                             <div className="flex items-center justify-between border-b border-stone-100 pb-3.5 dark:border-stone-800">
                                 <h3 className="text-base font-bold text-ink dark:text-white">Edit Jadwal Kelas</h3>
@@ -1316,35 +1304,25 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                                         <p className="mt-1 text-xs text-rose-600">{editClassForm.errors.capacity}</p>
                                     )}
                                 </div>
-                                <div>
-                                    <label className={labelClass}>Hari *</label>
-                                    <input
-                                        type="text"
-                                        required
-                                        value={editClassForm.data.schedule_days}
-                                        onChange={(e) => editClassForm.setData('schedule_days', e.target.value)}
-                                        className={fieldClass}
-                                    />
-                                    {editClassForm.errors.schedule_days && (
-                                        <p className="mt-1 text-xs text-rose-600">
-                                            {editClassForm.errors.schedule_days}
-                                        </p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className={labelClass}>Jam *</label>
-                                    <input
-                                        type="text"
-                                        required
-                                        value={editClassForm.data.schedule_time}
-                                        onChange={(e) => editClassForm.setData('schedule_time', e.target.value)}
-                                        className={fieldClass}
-                                    />
-                                    {editClassForm.errors.schedule_time && (
-                                        <p className="mt-1 text-xs text-rose-600">
-                                            {editClassForm.errors.schedule_time}
-                                        </p>
-                                    )}
+                                <div className="sm:col-span-2">
+                                    <span className={labelClass}>Hari &amp; Jam Belajar *</span>
+                                    <div className="mt-1.5">
+                                        <ScheduleGridPicker
+                                            scheduleDays={editClassForm.data.schedule_days}
+                                            scheduleTime={editClassForm.data.schedule_time}
+                                            onChange={(days, time) => {
+                                                editClassForm.clearErrors('schedule_days', 'schedule_time');
+                                                editClassForm.setData((prev) => ({
+                                                    ...prev,
+                                                    schedule_days: days,
+                                                    schedule_time: time,
+                                                }));
+                                            }}
+                                            error={
+                                                editClassForm.errors.schedule_days || editClassForm.errors.schedule_time
+                                            }
+                                        />
+                                    </div>
                                 </div>
                                 <div>
                                     <label className={labelClass}>Platform Meeting *</label>

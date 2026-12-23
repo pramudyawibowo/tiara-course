@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/whatsapp"
 )
 
 type UpdateLandingForm struct {
@@ -79,7 +80,16 @@ func (f *UpdateLandingForm) Rules() validation.Rules {
 		rule.Field(&f.CtaTitle, rule.Required, rule.Max(200)),
 		rule.Field(&f.CtaSubtitle, rule.Required, rule.Max(500)),
 		rule.Field(&f.CtaButton, rule.Required, rule.Max(80)),
-		rule.Field(&f.ContactWhatsapp, rule.Required, rule.Max(60)),
+		rule.Field(&f.ContactWhatsapp,
+			rule.Required,
+			rule.Max(60),
+			rule.Func(func(_ context.Context, field validation.Field) error {
+				if raw := strings.TrimSpace(field.String()); raw != "" && !whatsapp.IsValidPhone(raw) {
+					return field.Fail("Format nomor WhatsApp tidak valid (contoh: 081234567890 atau +6281234567890).")
+				}
+				return nil
+			}),
+		),
 		rule.Field(&f.ContactEmail, rule.Required, rule.Email, rule.Max(150)),
 		rule.Field(&f.FooterTagline, rule.Required, rule.Max(255)),
 	)

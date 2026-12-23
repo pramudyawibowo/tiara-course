@@ -8,12 +8,14 @@ import {
     ChevronDown,
     Clock,
     Mail,
+    Menu,
     MessageCircle,
     Star,
     Users,
     Video,
+    X,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import BrandLogo from '../components/BrandLogo';
 import LandingAiChat from '../components/LandingAiChat';
 import ThemeSwitcher from '../components/ThemeSwitcher';
@@ -60,6 +62,16 @@ export default function Welcome({
     const page = usePage<SharedPageProps>();
     const user = page.props.auth?.user ?? null;
     const [openFaqId, setOpenFaqId] = useState<number | null>(faqs.length > 0 ? faqs[0].id || 1 : null);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+    useEffect(() => {
+        if (!mobileMenuOpen) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setMobileMenuOpen(false);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [mobileMenuOpen]);
 
     const heroRef = useRef<HTMLElement | null>(null);
     const { scrollYProgress } = useScroll();
@@ -205,8 +217,95 @@ export default function Welcome({
                                     </Link>
                                 </>
                             )}
+
+                            <button
+                                type="button"
+                                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                                aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+                                aria-expanded={mobileMenuOpen}
+                                className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-stone-200 bg-white p-2 text-stone-700 transition hover:bg-paper-muted md:hidden dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200 dark:hover:bg-stone-800"
+                            >
+                                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                            </button>
                         </div>
                     </div>
+                    <AnimatePresence initial={false}>
+                        {mobileMenuOpen && (
+                            <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                transition={{ duration: 0.18 }}
+                                className="overflow-hidden border-t border-stone-200/80 bg-white md:hidden dark:border-stone-800 dark:bg-surface-dark"
+                            >
+                                <nav
+                                    aria-label="Navigasi mobile"
+                                    className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 text-sm font-medium text-stone-700 dark:text-stone-200"
+                                >
+                                    <a
+                                        href="#keunggulan"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="rounded-xl px-3 py-2 transition hover:bg-paper-muted dark:hover:bg-stone-800"
+                                    >
+                                        Metode Belajar
+                                    </a>
+                                    <a
+                                        href="#program"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="rounded-xl px-3 py-2 transition hover:bg-paper-muted dark:hover:bg-stone-800"
+                                    >
+                                        Program &amp; Biaya
+                                    </a>
+                                    <a
+                                        href="#jadwal"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="rounded-xl px-3 py-2 transition hover:bg-paper-muted dark:hover:bg-stone-800"
+                                    >
+                                        Jadwal Kelas
+                                    </a>
+                                    <a
+                                        href="#cara-daftar"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="rounded-xl px-3 py-2 transition hover:bg-paper-muted dark:hover:bg-stone-800"
+                                    >
+                                        Cara Daftar
+                                    </a>
+                                    <Link
+                                        href="/placement-test"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="rounded-xl px-3 py-2 transition hover:bg-paper-muted dark:hover:bg-stone-800"
+                                    >
+                                        Placement Test Gratis
+                                    </Link>
+                                    <Link
+                                        href="/register/status"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="rounded-xl px-3 py-2 transition hover:bg-paper-muted dark:hover:bg-stone-800"
+                                    >
+                                        Cek Status Pendaftaran
+                                    </Link>
+                                    {!user && (
+                                        <div className="mt-2 grid grid-cols-2 gap-2 border-t border-stone-100 pt-3 dark:border-stone-800">
+                                            <Link
+                                                href="/login"
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="flex items-center justify-center rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 dark:border-stone-700 dark:bg-ink-dark dark:text-stone-200"
+                                            >
+                                                Masuk
+                                            </Link>
+                                            <Link
+                                                href="/register"
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="flex items-center justify-center rounded-xl bg-forest-700 px-3 py-2.5 text-sm font-semibold text-white dark:bg-forest-600"
+                                            >
+                                                Daftar Les
+                                            </Link>
+                                        </div>
+                                    )}
+                                </nav>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                     <motion.div
                         style={{ scaleX: progressScale }}
                         className="h-[2px] w-full origin-left bg-forest-700 dark:bg-forest-400"

@@ -320,7 +320,171 @@ export default function RegistrationsIndex({
                                 : 'Tidak ada pendaftaran yang cocok dengan filter atau pencarian.'}
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
+                        <>
+                            {/* Mobile Card List */}
+                            <div className="divide-y divide-stone-100 md:hidden dark:divide-stone-800">
+                                {filteredRegistrations.map((reg) => {
+                                    const badge = statusBadges[reg.status] ?? statusBadges.pending;
+                                    const isBusy = processingRegId === reg.id;
+                                    const classOptions = reg.status === 'pending' ? buildClassOptionsFor(reg) : [];
+
+                                    return (
+                                        <div key={reg.id} className="space-y-3 p-4">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <div className="font-mono text-xs font-bold text-forest-700 dark:text-forest-300">
+                                                        {reg.registration_code}
+                                                    </div>
+                                                    <div className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400">
+                                                        {formatDateID(reg.created_at)}
+                                                    </div>
+                                                </div>
+                                                <span
+                                                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.classes}`}
+                                                >
+                                                    {badge.label}
+                                                </span>
+                                            </div>
+
+                                            <div className="space-y-1">
+                                                <div className="font-semibold text-ink dark:text-white">
+                                                    {reg.student_name}
+                                                </div>
+                                                <div className="text-xs text-stone-500 dark:text-stone-400">
+                                                    {reg.student_email}
+                                                </div>
+                                                {reg.student_phone ? (
+                                                    <a
+                                                        href={buildWhatsappHref(reg.student_phone)}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="inline-flex items-center gap-1 text-xs font-medium text-forest-700 hover:underline dark:text-forest-400"
+                                                    >
+                                                        <MessageCircle className="h-3 w-3" />
+                                                        {reg.student_phone}
+                                                    </a>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                        <MessageCircle className="h-3 w-3" />
+                                                        Via WA Wali
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <div className="space-y-1.5 rounded-xl bg-paper px-3 py-2.5 text-xs dark:bg-ink-dark">
+                                                <div className="font-semibold text-ink dark:text-white">
+                                                    {reg.program?.name ?? '—'}
+                                                </div>
+                                                <div className="flex flex-wrap items-center gap-2 text-stone-600 dark:text-stone-400">
+                                                    <span>
+                                                        Level: <strong>{reg.english_level}</strong>
+                                                    </span>
+                                                    {reg.placement_score !== null &&
+                                                        reg.placement_score !== undefined && (
+                                                            <span className="inline-flex items-center gap-1 rounded-md bg-forest-50 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-forest-800 dark:bg-forest-950/70 dark:text-forest-300">
+                                                                <Award className="h-3 w-3" />
+                                                                {reg.placement_score}/100
+                                                            </span>
+                                                        )}
+                                                    {reg.program && (
+                                                        <span className="tabular-nums">
+                                                            {reg.program.sessions_count}x &bull;{' '}
+                                                            {formatRupiah(reg.program.fee)}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                {reg.has_guardian && reg.guardian_name && (
+                                                    <div className="border-t border-stone-200/80 pt-1.5 text-[11px] text-stone-600 dark:border-stone-800 dark:text-stone-400">
+                                                        Wali: <strong className="text-ink dark:text-stone-200">{reg.guardian_name}</strong>{' '}
+                                                        {reg.guardian_phone ? `(${reg.guardian_phone})` : ''}
+                                                    </div>
+                                                )}
+                                                {reg.notes && (
+                                                    <div className="border-t border-stone-200/80 pt-1.5 text-[11px] text-stone-600 dark:border-stone-800 dark:text-stone-400">
+                                                        &ldquo;{reg.notes}&rdquo;
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {reg.status === 'pending' ? (
+                                                <div className="space-y-2.5">
+                                                    {classes.length === 0 ? (
+                                                        <p className="text-xs text-amber-700 dark:text-amber-400">
+                                                            Belum ada kelas aktif
+                                                        </p>
+                                                    ) : (
+                                                        <Select
+                                                            size="sm"
+                                                            ariaLabel={`Pilih kelas untuk ${reg.student_name}`}
+                                                            value={selectedClasses[reg.id] ?? ''}
+                                                            options={classOptions}
+                                                            placeholder="Pilih jadwal kelas..."
+                                                            onChange={(classId) =>
+                                                                setSelectedClasses((prev) => ({
+                                                                    ...prev,
+                                                                    [reg.id]: classId,
+                                                                }))
+                                                            }
+                                                        />
+                                                    )}
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <button
+                                                            type="button"
+                                                            disabled={
+                                                                isBusy ||
+                                                                processingRegId !== null ||
+                                                                !selectedClasses[reg.id]
+                                                            }
+                                                            onClick={() => handleApprove(reg.id)}
+                                                            className="cursor-pointer rounded-xl bg-forest-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-forest-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-forest-600"
+                                                        >
+                                                            {isBusy ? 'Memproses...' : 'Setujui'}
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            disabled={isBusy || processingRegId !== null}
+                                                            onClick={() => setRejectTarget(reg)}
+                                                            className="cursor-pointer rounded-xl border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900 dark:text-rose-400"
+                                                        >
+                                                            Tolak
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ) : reg.status === 'approved' ? (
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    {reg.course_class && (
+                                                        <span className="inline-flex items-center gap-1 text-xs text-stone-600 dark:text-stone-400">
+                                                            <Calendar className="h-3.5 w-3.5 text-forest-700 dark:text-forest-400" />
+                                                            {reg.course_class.name}
+                                                        </span>
+                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            void handleCopyLoginInfo(reg);
+                                                        }}
+                                                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-200 bg-paper px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-stone-200"
+                                                    >
+                                                        {copiedId === reg.id ? (
+                                                            <>
+                                                                <Check className="h-3.5 w-3.5 text-forest-700 dark:text-forest-400" />
+                                                                Tersalin
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Copy className="h-3.5 w-3.5" />
+                                                                Salin Info Login
+                                                            </>
+                                                        )}
+                                                    </button>
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-paper-muted/70 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:bg-ink-dark/70 dark:text-stone-400">
                                     <tr>
@@ -544,6 +708,7 @@ export default function RegistrationsIndex({
                                 </tbody>
                             </table>
                         </div>
+                        </>
                     )}
                 </div>
             </div>

@@ -483,7 +483,86 @@ export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
                             Tidak ada pengguna yang cocok dengan filter atau pencarian.
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
+                        <>
+                            {/* Mobile Card List */}
+                            <div className="divide-y divide-stone-100 md:hidden dark:divide-stone-800">
+                                {filteredUsers.map((u) => {
+                                    const badge = roleMeta[u.role] ?? roleMeta.student;
+                                    const isSelf = currentUser?.id === u.id;
+                                    return (
+                                        <div key={u.id} className="space-y-3 p-4">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="min-w-0">
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <span className="font-semibold text-ink dark:text-white">
+                                                            {u.name}
+                                                        </span>
+                                                        {isSelf && (
+                                                            <span className="rounded-md bg-forest-50 px-1.5 py-0.5 text-[10px] font-semibold text-forest-800 dark:bg-forest-950/70 dark:text-forest-300">
+                                                                Anda
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="truncate text-xs text-stone-500 dark:text-stone-400">
+                                                        {u.email}
+                                                    </div>
+                                                </div>
+                                                <span
+                                                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.badgeClass}`}
+                                                >
+                                                    {badge.label}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-xs dark:bg-ink-dark">
+                                                <span className="text-stone-600 dark:text-stone-400">
+                                                    {u.phone ? (
+                                                        u.phone
+                                                    ) : u.role === 'student' && u.guardian_id ? (
+                                                        <span className="inline-flex rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                            Via WA Wali
+                                                        </span>
+                                                    ) : (
+                                                        'Tanpa nomor WA'
+                                                    )}
+                                                </span>
+                                                <span className="text-stone-600 dark:text-stone-300">
+                                                    {u.role === 'teacher' ? (
+                                                        <span className="font-medium tabular-nums text-forest-700 dark:text-forest-300">
+                                                            {u.classes_count ?? 0} kelas
+                                                        </span>
+                                                    ) : u.role === 'student' && u.guardian_name ? (
+                                                        <span>Wali: {u.guardian_name}</span>
+                                                    ) : null}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex items-center justify-end gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openEdit(u)}
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-stone-200"
+                                                >
+                                                    <Pencil className="h-3 w-3" />
+                                                    Edit
+                                                </button>
+                                                {!isSelf && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setDeleteTarget(u)}
+                                                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400"
+                                                    >
+                                                        <Trash2 className="h-3 w-3" />
+                                                        Hapus
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-paper-muted/70 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:bg-ink-dark/70 dark:text-stone-400">
                                     <tr>
@@ -574,6 +653,7 @@ export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
                                 </tbody>
                             </table>
                         </div>
+                        </>
                     )}
                 </div>
             </div>

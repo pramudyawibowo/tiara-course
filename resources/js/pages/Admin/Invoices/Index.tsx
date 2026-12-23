@@ -645,7 +645,109 @@ export default function AdminInvoices({ invoices, paymentMethods, students, mont
                                 : 'Tidak ada tagihan yang sesuai dengan filter atau pencarian.'}
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
+                        <>
+                            {/* Mobile Card List */}
+                            <div className="divide-y divide-stone-100 md:hidden dark:divide-stone-800">
+                                {filteredInvoices.map((inv) => {
+                                    const badge = statusBadges[inv.status] ?? statusBadges.unpaid;
+                                    return (
+                                        <div key={inv.id} className="space-y-3 p-4">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <div className="font-mono text-xs font-bold text-stone-700 dark:text-stone-300">
+                                                        {inv.invoice_number}
+                                                    </div>
+                                                    <div className="mt-0.5 font-semibold text-ink dark:text-white">
+                                                        {inv.student?.name ?? '—'}
+                                                    </div>
+                                                    <div className="text-xs text-stone-500 dark:text-stone-400">
+                                                        {inv.student?.email}
+                                                    </div>
+                                                </div>
+                                                <span
+                                                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.classes}`}
+                                                >
+                                                    {badge.label}
+                                                </span>
+                                            </div>
+
+                                            <div className="space-y-1.5 rounded-xl bg-paper px-3 py-2.5 text-xs dark:bg-ink-dark">
+                                                <div className="font-medium text-ink dark:text-white">{inv.title}</div>
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <span className="text-stone-500 dark:text-stone-400">
+                                                        Jatuh tempo: {formatDateID(inv.due_date)}
+                                                    </span>
+                                                    <span className="text-sm font-bold tabular-nums text-ink dark:text-white">
+                                                        {formatRupiah(inv.amount)}
+                                                    </span>
+                                                </div>
+                                                {inv.sessions_added && inv.sessions_added > 0 ? (
+                                                    <span className="inline-flex rounded-md bg-forest-50 px-2 py-0.5 text-[11px] font-semibold text-forest-800 dark:bg-forest-950/70 dark:text-forest-300">
+                                                        +{inv.sessions_added} sesi kuota
+                                                    </span>
+                                                ) : null}
+                                                {inv.payment_notes && (
+                                                    <div className="border-t border-stone-200/80 pt-1.5 text-[11px] text-stone-600 dark:border-stone-800 dark:text-stone-400">
+                                                        Catatan: {inv.payment_notes}
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <div>
+                                                    {inv.payment_proof_url ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setPreviewInvoice(inv)}
+                                                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-200 bg-paper px-3 py-1.5 text-xs font-semibold text-forest-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300"
+                                                        >
+                                                            <FileImage className="h-3.5 w-3.5" />
+                                                            Lihat Bukti
+                                                        </button>
+                                                    ) : (
+                                                        <span className="text-xs text-stone-400">Belum ada bukti</span>
+                                                    )}
+                                                </div>
+
+                                                {inv.status === 'pending_verification' ? (
+                                                    <div className="flex items-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            disabled={processing}
+                                                            onClick={() =>
+                                                                setConfirmAction({ invoice: inv, type: 'verify' })
+                                                            }
+                                                            className="cursor-pointer rounded-lg bg-forest-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-forest-800 disabled:opacity-50 dark:bg-forest-600"
+                                                        >
+                                                            Verifikasi
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            disabled={processing}
+                                                            onClick={() =>
+                                                                setConfirmAction({ invoice: inv, type: 'reject' })
+                                                            }
+                                                            className="cursor-pointer rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900 dark:text-rose-400"
+                                                        >
+                                                            Tolak
+                                                        </button>
+                                                    </div>
+                                                ) : inv.status === 'paid' ? (
+                                                    <Link
+                                                        href={`/invoices/${inv.id}`}
+                                                        className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-paper px-3 py-1.5 text-xs font-semibold text-forest-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-forest-300"
+                                                    >
+                                                        <Printer className="h-3.5 w-3.5" />
+                                                        Kuitansi
+                                                    </Link>
+                                                ) : null}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-paper-muted/70 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:bg-ink-dark/70 dark:text-stone-400">
                                     <tr>
@@ -761,6 +863,7 @@ export default function AdminInvoices({ invoices, paymentMethods, students, mont
                                 </tbody>
                             </table>
                         </div>
+                        </>
                     )}
                 </div>
 

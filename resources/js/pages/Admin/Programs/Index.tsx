@@ -45,6 +45,9 @@ interface ProgramsIndexProps {
 }
 
 export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps) {
+    const [showCreateProgram, setShowCreateProgram] = useState(programs.length === 0);
+    const [showCreateClass, setShowCreateClass] = useState(false);
+
     const [feeOverridden, setFeeOverridden] = useState(false);
     const [classProgramFilter, setClassProgramFilter] = useState<string>('all');
 
@@ -228,6 +231,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
             onSuccess: () => {
                 programForm.reset();
                 setFeeOverridden(false);
+                setShowCreateProgram(false);
             },
         });
     }
@@ -257,7 +261,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
         }));
         classForm.post('/admin/classes', {
             preserveScroll: true,
-            onSuccess: () =>
+            onSuccess: () => {
                 classForm.reset(
                     'teacher_id',
                     'name',
@@ -266,7 +270,9 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                     'schedule_time',
                     'meeting_link',
                     'room',
-                ),
+                );
+                setShowCreateClass(false);
+            },
         });
     }
 
@@ -303,21 +309,48 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
     }
 
     const previewPerSession = Math.round(programForm.data.fee / Math.max(1, programForm.data.sessions_count));
+    const isProgramFormOpen = showCreateProgram || Object.keys(programForm.errors).length > 0;
+    const isClassFormOpen = showCreateClass || Object.keys(classForm.errors).length > 0;
 
     return (
         <AppLayout title="Kelola Program & Kelas">
             <div className="space-y-7">
-                <div className="border-b border-stone-200 pb-6 dark:border-stone-800">
-                    <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
-                        Admin Tools &bull; Kurikulum &amp; Jadwal
-                    </span>
-                    <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl dark:text-white">
-                        Kelola Program &amp; Jadwal Kelas
-                    </h1>
-                    <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
-                        Atur paket kursus, biaya per pertemuan, jadwal kelas live, kuota murid, serta tautan Zoom /
-                        Google Meet.
-                    </p>
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-6 dark:border-stone-800">
+                    <div>
+                        <span className="text-xs font-semibold uppercase tracking-widest text-forest-700 dark:text-forest-400">
+                            Admin Tools &bull; Kurikulum &amp; Jadwal
+                        </span>
+                        <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl dark:text-white">
+                            Kelola Program &amp; Jadwal Kelas
+                        </h1>
+                        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+                            Atur paket kursus, biaya per pertemuan, jadwal kelas live, kuota murid, serta tautan Zoom /
+                            Google Meet.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setShowCreateProgram((prev) => !prev)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-forest-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-forest-800 dark:bg-forest-600 dark:hover:bg-forest-500"
+                        >
+                            {isProgramFormOpen ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                            {isProgramFormOpen ? 'Tutup Form Program' : 'Tambah Program'}
+                        </button>
+                        <button
+                            type="button"
+                            disabled={programs.length === 0}
+                            onClick={() => setShowCreateClass((prev) => !prev)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:bg-paper-muted disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-700 dark:bg-surface-dark dark:text-stone-200 dark:hover:bg-stone-800"
+                        >
+                            {isClassFormOpen ? (
+                                <X className="h-3.5 w-3.5" />
+                            ) : (
+                                <Video className="h-3.5 w-3.5 text-forest-700 dark:text-forest-400" />
+                            )}
+                            {isClassFormOpen ? 'Tutup Form Kelas' : 'Tambah Jadwal Kelas'}
+                        </button>
+                    </div>
                 </div>
 
                 <AdminGuide
@@ -344,13 +377,22 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                     ]}
                 />
 
-                {/* Creation Forms */}
-                <div className="space-y-6">
-                    {/* Add Program Card */}
-                    <form
-                        onSubmit={handleCreateProgram}
-                        className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6 dark:border-stone-800 dark:bg-surface-dark"
-                    >
+                {/* Creation Forms (Collapsible) */}
+                <AnimatePresence initial={false}>
+                    {(isProgramFormOpen || isClassFormOpen) && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.16 }}
+                            className="space-y-6"
+                        >
+                            {/* Add Program Card */}
+                            {isProgramFormOpen && (
+                                <form
+                                    onSubmit={handleCreateProgram}
+                                    className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6 dark:border-stone-800 dark:bg-surface-dark"
+                                >
                         <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3.5 dark:border-stone-800">
                             <div>
                                 <h2 className="text-sm font-bold text-ink dark:text-white">Tambah Program Baru</h2>
@@ -522,12 +564,14 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                             </button>
                         </div>
                     </form>
+                            )}
 
-                    {/* Add Class Card */}
-                    <form
-                        onSubmit={handleCreateClass}
-                        className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6 dark:border-stone-800 dark:bg-surface-dark"
-                    >
+                            {/* Add Class Card */}
+                            {isClassFormOpen && (
+                                <form
+                                    onSubmit={handleCreateClass}
+                                    className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6 dark:border-stone-800 dark:bg-surface-dark"
+                                >
                         <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3.5 dark:border-stone-800">
                             <div>
                                 <h2 className="text-sm font-bold text-ink dark:text-white">
@@ -747,7 +791,10 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                             </button>
                         </div>
                     </form>
-                </div>
+                            )}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
                 {/* Tables */}
                 <div className="space-y-8">
@@ -761,7 +808,91 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                                 </p>
                             </div>
                         </div>
-                        <div className="overflow-x-auto">
+                        {/* Mobile Card List */}
+                        <div className="divide-y divide-stone-100 md:hidden dark:divide-stone-800">
+                            {programs.length === 0 ? (
+                                <div className="px-4 py-8 text-center text-sm text-stone-500 dark:text-stone-400">
+                                    Belum ada program kursus. Tambahkan program pertama melalui tombol Tambah Program di
+                                    atas.
+                                </div>
+                            ) : (
+                                programs.map((program) => {
+                                    const perSession = Math.round(program.fee / Math.max(1, program.sessions_count));
+                                    const classCount = program.course_classes?.length ?? 0;
+                                    const regCount = program.registrations_count ?? 0;
+                                    return (
+                                        <div key={program.id} className="space-y-3 p-4">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="min-w-0">
+                                                    <div className="font-semibold text-ink dark:text-white">
+                                                        {program.name}
+                                                    </div>
+                                                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                                        <span className="rounded-md bg-paper-muted px-2 py-0.5 text-[11px] font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                                                            {program.level}
+                                                        </span>
+                                                        <span className="text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                                                            {program.sessions_count}x sesi
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <span
+                                                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                                                        program.is_active
+                                                            ? 'border-forest-200 bg-forest-50 text-forest-800 dark:border-forest-800 dark:bg-forest-950/70 dark:text-forest-200'
+                                                            : 'border-stone-200 bg-stone-100 text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-400'
+                                                    }`}
+                                                >
+                                                    {program.is_active ? 'Aktif' : 'Nonaktif'}
+                                                </span>
+                                            </div>
+                                            <p className="line-clamp-2 text-xs text-stone-500 dark:text-stone-400">
+                                                {program.description}
+                                            </p>
+                                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-xs dark:bg-ink-dark">
+                                                <div>
+                                                    <span className="font-bold tabular-nums text-ink dark:text-white">
+                                                        {formatRupiah(program.fee)}
+                                                    </span>
+                                                    <span className="ml-1.5 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                                                        ({formatRupiah(perSession)}/sesi)
+                                                    </span>
+                                                </div>
+                                                <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                                                    {classCount} kelas &bull; {regCount} pendaftar
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center justify-end gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openEditProgram(program)}
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-stone-200"
+                                                >
+                                                    <Pencil className="h-3 w-3" />
+                                                    Edit
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setDeleteTarget({
+                                                            url: `/admin/programs/${program.id}`,
+                                                            title: `Hapus program "${program.name}"?`,
+                                                            description: `Program ini memiliki ${classCount} jadwal kelas dan ${regCount} data pendaftaran yang akan ikut terhapus permanen. Jika hanya ingin menyembunyikannya, gunakan Edit lalu nonaktifkan statusnya.`,
+                                                        })
+                                                    }
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400"
+                                                >
+                                                    <Trash2 className="h-3 w-3" />
+                                                    Hapus
+                                                </button>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            )}
+                        </div>
+
+                        <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-paper-muted/70 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:bg-ink-dark/70 dark:text-stone-400">
                                     <tr>
@@ -893,7 +1024,103 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                                 onChange={(val) => setClassProgramFilter(val)}
                             />
                         </div>
-                        <div className="overflow-x-auto">
+                        {/* Mobile Card List */}
+                        <div className="divide-y divide-stone-100 md:hidden dark:divide-stone-800">
+                            {filteredClasses.length === 0 ? (
+                                <div className="px-4 py-8 text-center text-sm text-stone-500 dark:text-stone-400">
+                                    Belum ada jadwal kelas untuk pilihan ini.
+                                </div>
+                            ) : (
+                                filteredClasses.map((cls) => {
+                                    const enrolled = cls.enrollments_count ?? 0;
+                                    const isFull = enrolled >= cls.capacity;
+                                    return (
+                                        <div key={cls.id} className="space-y-3 p-4">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="min-w-0">
+                                                    <div className="font-semibold text-ink dark:text-white">
+                                                        {cls.name}
+                                                    </div>
+                                                    <div className="text-xs text-stone-500 dark:text-stone-400">
+                                                        {cls.programName}
+                                                    </div>
+                                                </div>
+                                                <span
+                                                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                                                        cls.is_active
+                                                            ? 'border-forest-200 bg-forest-50 text-forest-800 dark:border-forest-800 dark:bg-forest-950/70 dark:text-forest-200'
+                                                            : 'border-stone-200 bg-stone-100 text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-400'
+                                                    }`}
+                                                >
+                                                    {cls.is_active ? 'Aktif' : 'Nonaktif'}
+                                                </span>
+                                            </div>
+                                            <div className="space-y-1.5 rounded-xl bg-paper px-3 py-2.5 text-xs dark:bg-ink-dark">
+                                                <div className="font-medium text-ink dark:text-stone-200">
+                                                    {cls.schedule_days} &bull; {cls.schedule_time}
+                                                </div>
+                                                <div className="flex flex-wrap items-center justify-between gap-2 text-stone-600 dark:text-stone-400">
+                                                    <span>Pengajar: {cls.instructor_name}</span>
+                                                    <span
+                                                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                                                            isFull
+                                                                ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                                                : 'bg-white text-stone-700 dark:bg-surface-dark dark:text-stone-300'
+                                                        }`}
+                                                    >
+                                                        <Users className="h-3 w-3" />
+                                                        {enrolled}/{cls.capacity}
+                                                    </span>
+                                                </div>
+                                                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                                    <span className="text-stone-500 dark:text-stone-400">
+                                                        {cls.meeting_platform}
+                                                        {cls.room ? ` (${cls.room})` : ''}
+                                                    </span>
+                                                    {cls.meeting_link && (
+                                                        <a
+                                                            href={cls.meeting_link}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="inline-flex items-center gap-1 font-medium text-forest-700 hover:underline dark:text-forest-400"
+                                                        >
+                                                            <ExternalLink className="h-3 w-3" />
+                                                            Buka Link
+                                                        </a>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center justify-end gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openEditClass(cls)}
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-paper-muted dark:border-stone-700 dark:bg-ink-dark dark:text-stone-200"
+                                                >
+                                                    <Pencil className="h-3 w-3" />
+                                                    Edit
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setDeleteTarget({
+                                                            url: `/admin/classes/${cls.id}`,
+                                                            title: `Hapus kelas "${cls.name}"?`,
+                                                            description: `Jadwal kelas ${cls.programName} (${cls.schedule_days}) memiliki ${enrolled} murid aktif yang data penempatannya akan ikut terhapus permanen.`,
+                                                        })
+                                                    }
+                                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400"
+                                                >
+                                                    <Trash2 className="h-3 w-3" />
+                                                    Hapus
+                                                </button>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            )}
+                        </div>
+
+                        <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-paper-muted/70 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:bg-ink-dark/70 dark:text-stone-400">
                                     <tr>

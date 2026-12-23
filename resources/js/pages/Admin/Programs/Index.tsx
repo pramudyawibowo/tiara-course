@@ -345,11 +345,11 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                 />
 
                 {/* Creation Forms */}
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div className="space-y-6">
                     {/* Add Program Card */}
                     <form
                         onSubmit={handleCreateProgram}
-                        className="space-y-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-surface-dark"
+                        className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6 dark:border-stone-800 dark:bg-surface-dark"
                     >
                         <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3.5 dark:border-stone-800">
                             <div>
@@ -361,7 +361,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                             <Plus className="h-4 w-4 text-forest-700 dark:text-forest-400" />
                         </div>
 
-                        <div className="grid gap-3.5 sm:grid-cols-2">
+                        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                             <div>
                                 <label htmlFor="new_program_name" className={labelClass}>
                                     Nama Program *
@@ -526,7 +526,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                     {/* Add Class Card */}
                     <form
                         onSubmit={handleCreateClass}
-                        className="space-y-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-surface-dark"
+                        className="min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6 dark:border-stone-800 dark:bg-surface-dark"
                     >
                         <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3.5 dark:border-stone-800">
                             <div>
@@ -540,7 +540,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                             <Video className="h-4 w-4 text-forest-700 dark:text-forest-400" />
                         </div>
 
-                        <div className="grid gap-3.5 sm:grid-cols-2">
+                        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                             <div>
                                 <label htmlFor="new_class_program" className={labelClass}>
                                     Program Induk *
@@ -584,7 +584,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                                 )}
                             </div>
 
-                            <div className="sm:col-span-2">
+                            <div className="sm:col-span-2 lg:col-span-2">
                                 <label htmlFor="new_class_teacher" className={labelClass}>
                                     Akun Guru Pengampu (Portal Guru)
                                 </label>
@@ -651,25 +651,6 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                                 )}
                             </div>
 
-                            <div className="sm:col-span-2">
-                                <span className={labelClass}>Hari &amp; Jam Belajar *</span>
-                                <div className="mt-1.5">
-                                    <ScheduleGridPicker
-                                        scheduleDays={classForm.data.schedule_days}
-                                        scheduleTime={classForm.data.schedule_time}
-                                        onChange={(days, time) => {
-                                            classForm.clearErrors('schedule_days', 'schedule_time');
-                                            classForm.setData((prev) => ({
-                                                ...prev,
-                                                schedule_days: days,
-                                                schedule_time: time,
-                                            }));
-                                        }}
-                                        error={classForm.errors.schedule_days || classForm.errors.schedule_time}
-                                    />
-                                </div>
-                            </div>
-
                             <div>
                                 <label htmlFor="new_class_platform" className={labelClass}>
                                     Platform Meeting *
@@ -708,7 +689,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                                 )}
                             </div>
 
-                            <div className="sm:col-span-2">
+                            <div className="sm:col-span-2 lg:col-span-4">
                                 <label htmlFor="new_class_link" className={labelClass}>
                                     Link Zoom / Google Meet (Opsional)
                                 </label>
@@ -725,6 +706,25 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                                         {classForm.errors.meeting_link}
                                     </p>
                                 )}
+                            </div>
+
+                            <div className="min-w-0 sm:col-span-2 lg:col-span-4">
+                                <span className={labelClass}>Hari &amp; Jam Belajar *</span>
+                                <div className="mt-1.5">
+                                    <ScheduleGridPicker
+                                        scheduleDays={classForm.data.schedule_days}
+                                        scheduleTime={classForm.data.schedule_time}
+                                        onChange={(days, time) => {
+                                            classForm.clearErrors('schedule_days', 'schedule_time');
+                                            classForm.setData((prev) => ({
+                                                ...prev,
+                                                schedule_days: days,
+                                                schedule_time: time,
+                                            }));
+                                        }}
+                                        error={classForm.errors.schedule_days || classForm.errors.schedule_time}
+                                    />
+                                </div>
                             </div>
                         </div>
 
@@ -886,7 +886,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                             </div>
                             <Select
                                 size="sm"
-                                className="w-56"
+                                className="w-full sm:w-56"
                                 ariaLabel="Filter jadwal berdasarkan program"
                                 value={classProgramFilter}
                                 options={filterProgramOptions}
@@ -1215,7 +1215,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.96, y: 8 }}
                             transition={{ duration: 0.16 }}
-                            className="relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl dark:border-stone-800 dark:bg-surface-dark"
+                            className="relative z-10 max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-5 shadow-2xl sm:p-6 dark:border-stone-800 dark:bg-surface-dark"
                         >
                             <div className="flex items-center justify-between border-b border-stone-100 pb-3.5 dark:border-stone-800">
                                 <h3 className="text-base font-bold text-ink dark:text-white">Edit Jadwal Kelas</h3>
@@ -1304,7 +1304,7 @@ export default function ProgramsIndex({ programs, teachers }: ProgramsIndexProps
                                         <p className="mt-1 text-xs text-rose-600">{editClassForm.errors.capacity}</p>
                                     )}
                                 </div>
-                                <div className="sm:col-span-2">
+                                <div className="min-w-0 sm:col-span-2">
                                     <span className={labelClass}>Hari &amp; Jam Belajar *</span>
                                     <div className="mt-1.5">
                                         <ScheduleGridPicker

@@ -465,7 +465,7 @@ export default function AdminAIIndex({
                     </section>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
                     <div className="rounded-2xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-surface-dark">
                         <div className="text-xs font-medium text-stone-500 dark:text-stone-400">Total Percakapan</div>
                         <div className="mt-1 text-2xl font-bold text-ink dark:text-white">{stats.total}</div>

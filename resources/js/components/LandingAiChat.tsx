@@ -221,7 +221,7 @@ export default function LandingAiChat({ whatsappHref, contactWhatsapp }: Landing
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 18, scale: 0.97 }}
                         transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                        className="flex h-[min(78vh,600px)] w-[min(calc(100vw-2rem),400px)] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl shadow-stone-950/20 dark:border-stone-800 dark:bg-surface-dark"
+                        className="flex h-[min(78dvh,600px)] max-h-[calc(100dvh-2rem)] w-[min(calc(100vw-2rem),400px)] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl shadow-stone-950/20 dark:border-stone-800 dark:bg-surface-dark"
                     >
                         <header className="flex items-center justify-between gap-3 border-b border-stone-200 bg-forest-700 px-4 py-3.5 text-white dark:border-stone-800 dark:bg-forest-800">
                             <div className="flex min-w-0 items-center gap-2.5">

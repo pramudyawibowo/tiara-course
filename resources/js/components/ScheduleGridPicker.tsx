@@ -41,7 +41,7 @@ function formatHourRanges(hours: number[], compact = false): string {
     }
 
     const sep = compact ? '-' : ' - ';
-    return ranges.map(([start, end]) => `${padHour(start)}${sep}${padHour(end)}`).join(', ');
+    return ranges.map(([start, end]) => `${padHour(start)}${sep}${padHour(end)}`).join(' & ');
 }
 
 function formatSchedule(selection: Record<DayKey, number[]>): {
@@ -122,15 +122,22 @@ function parseSchedule(
 
     let approximate = false;
 
-    // Check per-day segments like "Sen 15:00-17:00, Sab 09:00-11:00 WIB"
-    const perDayPattern = /\b(Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu|Sen|Sel|Rab|Kam|Jum|Sab|Min)\b([^,]*)/gi;
+    // Check per-day segments like "Sen 15:00-17:00 & 19:00-20:00, Sab 09:00-11:00 WIB"
+    const perDayPattern = /\b(Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu|Sen|Sel|Rab|Kam|Jum|Sab|Min)\b/gi;
     const perDayMatches = [...scheduleTime.matchAll(perDayPattern)];
     if (perDayMatches.length > 0) {
-        for (const m of perDayMatches) {
-            const token = m[1].toLowerCase();
+        for (let i = 0; i < perDayMatches.length; i++) {
+            const match = perDayMatches[i];
+            const token = match[1].toLowerCase();
             const day = DAYS.find((d) => d.key.toLowerCase() === token || d.short.toLowerCase() === token);
             if (!day) continue;
-            const parsed = extractRangeHours(m[2]);
+
+            const segStart = (match.index ?? 0) + match[0].length;
+            const segEnd =
+                i + 1 < perDayMatches.length ? (perDayMatches[i + 1].index ?? scheduleTime.length) : scheduleTime.length;
+            const segment = scheduleTime.slice(segStart, segEnd);
+
+            const parsed = extractRangeHours(segment);
             if (parsed.approximate) approximate = true;
             if (parsed.hours.length > 0) {
                 selection[day.key] = parsed.hours;
@@ -208,16 +215,19 @@ export default function ScheduleGridPicker({ scheduleDays, scheduleTime, onChang
                     </p>
                 </div>
 
-                {hasValue && (
-                    <button
-                        type="button"
-                        onClick={handleReset}
-                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-600 transition hover:bg-paper-muted hover:text-ink dark:border-stone-700 dark:bg-surface-dark dark:text-stone-300 dark:hover:bg-stone-800"
-                    >
-                        <RotateCcw className="h-3 w-3" />
-                        Reset
-                    </button>
-                )}
+                <div className="flex shrink-0 items-center gap-2">
+                    <span className="text-[10px] font-medium text-stone-400 xl:hidden">Geser jam &rarr;</span>
+                    {hasValue && (
+                        <button
+                            type="button"
+                            onClick={handleReset}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-600 transition hover:bg-paper-muted hover:text-ink dark:border-stone-700 dark:bg-surface-dark dark:text-stone-300 dark:hover:bg-stone-800"
+                        >
+                            <RotateCcw className="h-3 w-3" />
+                            Reset
+                        </button>
+                    )}
+                </div>
             </div>
 
             {(parsed.unparsed || parsed.approximate) && hasValue && (
@@ -237,8 +247,11 @@ export default function ScheduleGridPicker({ scheduleDays, scheduleTime, onChang
                         const selectedHours = parsed.selection[day.key];
                         return (
                             <div key={day.key} className="flex items-center gap-2 pr-2.5">
-                                <div className="sticky left-0 z-10 flex w-20 shrink-0 items-center justify-between border-r border-stone-100 bg-white/95 px-3 py-2 backdrop-blur-xs dark:border-stone-800 dark:bg-surface-dark/95">
-                                    <span className="text-xs font-semibold text-ink dark:text-stone-200">
+                                <div className="sticky left-0 z-10 flex w-14 shrink-0 items-center justify-between border-r border-stone-100 bg-white/95 px-2.5 py-2 backdrop-blur-xs sm:w-20 sm:px-3 dark:border-stone-800 dark:bg-surface-dark/95">
+                                    <span className="text-xs font-semibold text-ink sm:hidden dark:text-stone-200">
+                                        {day.short}
+                                    </span>
+                                    <span className="hidden text-xs font-semibold text-ink sm:inline dark:text-stone-200">
                                         {day.key}
                                     </span>
                                     {selectedHours.length > 0 && (
@@ -257,7 +270,7 @@ export default function ScheduleGridPicker({ scheduleDays, scheduleTime, onChang
                                                 aria-pressed={isSelected}
                                                 title={`${day.key}, ${slotRange}`}
                                                 onClick={() => toggleSlot(day.key, hour)}
-                                                className={`cursor-pointer rounded-lg border px-2 py-1.5 text-[11px] font-semibold tabular-nums transition active:scale-[0.97] ${
+                                                className={`min-h-9 cursor-pointer rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold tabular-nums transition active:scale-[0.97] sm:min-h-0 sm:px-2 ${
                                                     isSelected
                                                         ? 'border-forest-700 bg-forest-700 text-white shadow-xs hover:bg-forest-800 dark:border-forest-500 dark:bg-forest-600 dark:hover:bg-forest-500'
                                                         : 'border-stone-200 bg-paper text-stone-600 hover:border-forest-400 hover:bg-forest-50/70 hover:text-forest-800 dark:border-stone-700 dark:bg-ink-dark dark:text-stone-300 dark:hover:border-forest-500 dark:hover:bg-forest-950/60 dark:hover:text-forest-200'

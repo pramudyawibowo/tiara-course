@@ -287,7 +287,7 @@ export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
                         <Plus className="h-4 w-4 text-forest-700 dark:text-forest-400" />
                     </div>
 
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                         <div>
                             <label htmlFor="new_user_name" className={labelClass}>
                                 Nama Lengkap *

@@ -262,14 +262,14 @@ export default function Welcome({
 
                                 <motion.div
                                     variants={heroItem}
-                                    className="mt-10 grid grid-cols-3 gap-6 border-t border-stone-200 pt-7 dark:border-stone-800"
+                                    className="mt-10 grid grid-cols-3 gap-3 border-t border-stone-200 pt-7 sm:gap-6 dark:border-stone-800"
                                 >
                                     {stats.map((item) => (
                                         <div key={item.id}>
-                                            <div className="text-2xl font-bold leading-none tracking-tight tabular-nums text-ink sm:text-3xl dark:text-white">
+                                            <div className="text-xl font-bold leading-none tracking-tight tabular-nums text-ink sm:text-3xl dark:text-white">
                                                 {item.value}
                                             </div>
-                                            <div className="mt-1.5 text-xs leading-snug text-stone-500 dark:text-stone-400">
+                                            <div className="mt-1.5 text-[11px] leading-snug text-stone-500 sm:text-xs dark:text-stone-400">
                                                 {item.label}
                                             </div>
                                         </div>

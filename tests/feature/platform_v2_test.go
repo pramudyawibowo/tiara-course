@@ -225,11 +225,55 @@ func TestAdminUsersManagementAndSelfProtection(t *testing.T) {
 		"instructor_name": "Miss Rania",
 	})
 
+	// Admin can update user email (and keeping same email works)
+	client.ActingAs(&admin).
+		From("/admin/users").
+		PutJSON(fmt.Sprintf("/admin/users/%d", teacher.ID), map[string]any{
+			"name":  "Miss Rania Updated",
+			"email": "RANIA.NEW@TIARACOURSE.TEST",
+			"role":  models.RoleTeacher,
+			"phone": "081255556666",
+		}).
+		AssertRedirectBack()
+
+	client.AssertDatabaseHas("users", db.Values{
+		"id":    teacher.ID,
+		"name":  "Miss Rania Updated",
+		"email": "rania.new@tiaracourse.test",
+	})
+
+	// Admin cannot update user email to another existing user's email
+	client.ActingAs(&admin).
+		PutJSON(fmt.Sprintf("/admin/users/%d", teacher.ID), map[string]any{
+			"name":  "Miss Rania Updated",
+			"email": admin.Email,
+			"role":  models.RoleTeacher,
+			"phone": "081255556666",
+		}).
+		AssertUnprocessable()
+
+	// Non-admin users cannot access or edit via /admin/users
+	student := client.Create(factories.User)
+	guardian := client.Create(factories.User.State(factories.Guardian))
+	for _, nonAdmin := range []*models.User{&teacher, &student, &guardian} {
+		client.ActingAs(nonAdmin).Get("/admin/users").AssertForbidden()
+		client.ActingAs(nonAdmin).
+			PutJSON(fmt.Sprintf("/admin/users/%d", student.ID), map[string]any{
+				"name":  "Hacked Name",
+				"email": "hacked@tiaracourse.test",
+				"role":  models.RoleAdmin,
+				"phone": "081255556666",
+			}).
+			AssertForbidden()
+	}
+
 	// Admin cannot demote self
 	client.ActingAs(&admin).
 		PutJSON(fmt.Sprintf("/admin/users/%d", admin.ID), map[string]any{
-			"name": admin.Name,
-			"role": models.RoleStudent,
+			"name":  admin.Name,
+			"email": admin.Email,
+			"role":  models.RoleStudent,
+			"phone": "081255556666",
 		}).
 		AssertUnprocessable()
 

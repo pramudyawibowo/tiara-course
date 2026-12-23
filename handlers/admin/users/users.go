@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/date"
 	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
@@ -56,6 +57,7 @@ func (f *StoreUserForm) Rules() validation.Rules {
 
 type UpdateUserForm struct {
 	Name       string  `json:"name"`
+	Email      string  `json:"email" transform:"lowercase"`
 	Role       string  `json:"role"`
 	Phone      *string `json:"phone"`
 	GuardianID *int64  `json:"guardian_id"`
@@ -66,6 +68,7 @@ func (f *UpdateUserForm) Rules() validation.Rules {
 	phoneRules := whatsappPhoneRules(f.Role == models.RoleStudent && f.GuardianID != nil)
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(150)),
+		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(150)),
 		rule.Field(&f.Role, rule.Required, rule.In(models.RoleAdmin, models.RoleTeacher, models.RoleStudent, models.RoleGuardian)),
 		rule.Field(&f.GuardianID,
 			rule.Func(func(ctx context.Context, field validation.Field) error {
@@ -205,6 +208,10 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Update(r *web.Request) *web.Response {
+	if err := auth.Authorize(r, models.RequireAdmin()); err != nil {
+		return web.Fail(err)
+	}
+
 	target, err := model.FromRoute[models.User](r, "user")
 	if err != nil {
 		return web.Fail(err)
@@ -220,7 +227,19 @@ func Update(r *web.Request) *web.Response {
 		return web.Invalid("role", "Anda tidak dapat menurunkan peran akun Admin yang sedang digunakan.")
 	}
 
+	emailTaken, err := model.Query[models.User]().
+		WhereEq("email", form.Email).
+		WhereNe("id", target.ID).
+		Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if emailTaken {
+		return web.Invalid("email", "Email ini sudah digunakan oleh akun lain.")
+	}
+
 	target.Name = form.Name
+	target.Email = form.Email
 	target.Role = form.Role
 	target.Phone = trimOptionalPhone(form.Phone)
 	if form.Role == models.RoleStudent {

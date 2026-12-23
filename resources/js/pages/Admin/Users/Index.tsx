@@ -99,6 +99,7 @@ export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
 
     const editForm = useForm({
         name: '',
+        email: '',
         role: 'teacher' as User['role'],
         phone: '',
         guardian_id: '',
@@ -184,6 +185,7 @@ export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
         editForm.clearErrors();
         editForm.setData({
             name: user.name,
+            email: user.email,
             role: user.role,
             phone: user.phone ?? '',
             guardian_id: user.guardian_id ? String(user.guardian_id) : '',
@@ -682,7 +684,7 @@ export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.96, y: 8 }}
                             transition={{ duration: 0.16 }}
-                            className="relative z-10 w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl dark:border-stone-800 dark:bg-surface-dark"
+                            className="relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl dark:border-stone-800 dark:bg-surface-dark"
                         >
                             <div className="flex items-center justify-between border-b border-stone-100 pb-3.5 dark:border-stone-800">
                                 <div>
@@ -711,6 +713,20 @@ export default function AdminUsers({ users, guardians = [] }: AdminUsersProps) {
                                     />
                                     {editForm.errors.name && (
                                         <p className="mt-1 text-xs text-rose-600">{editForm.errors.name}</p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label className={labelClass}>Email *</label>
+                                    <input
+                                        type="email"
+                                        required
+                                        value={editForm.data.email}
+                                        onChange={(e) => editForm.setData('email', e.target.value)}
+                                        className={fieldClass}
+                                    />
+                                    {editForm.errors.email && (
+                                        <p className="mt-1 text-xs text-rose-600">{editForm.errors.email}</p>
                                     )}
                                 </div>
 

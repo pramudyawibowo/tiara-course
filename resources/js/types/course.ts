@@ -274,6 +274,37 @@ export interface LandingContent {
     footer_tagline: string;
 }
 
+export interface SupportTicketReply {
+    id: number;
+    support_ticket_id: number;
+    user_id: number;
+    message: string;
+    is_admin_reply: boolean;
+    created_at: string;
+    updated_at: string;
+    user?: User;
+}
+
+export interface SupportTicket {
+    id: number;
+    ticket_code: string;
+    user_id: number;
+    type: 'support' | 'feedback';
+    category: 'bug' | 'feature' | 'schedule_billing' | 'account' | 'general';
+    priority: 'low' | 'normal' | 'high';
+    subject: string;
+    description: string;
+    page_url: string | null;
+    rating: number | null;
+    status: 'open' | 'in_progress' | 'resolved' | 'closed';
+    resolved_at: string | null;
+    created_at: string;
+    updated_at: string;
+    user?: User;
+    replies?: SupportTicketReply[];
+    replies_count?: number;
+}
+
 export interface SharedPageProps {
     [key: string]: unknown;
     name?: string;
@@ -284,6 +315,7 @@ export interface SharedPageProps {
     adminCounts?: {
         pendingRegistrations: number;
         pendingInvoices: number;
+        openSupportTickets?: number;
     };
     teacherCounts?: {
         pendingGrades: number;

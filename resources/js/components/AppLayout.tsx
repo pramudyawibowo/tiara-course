@@ -13,10 +13,12 @@ import {
     Layers,
     LayoutDashboard,
     LayoutTemplate,
+    LifeBuoy,
     LogIn,
     LogOut,
     Menu,
     MessageCircle,
+    MessageSquarePlus,
     Receipt,
     Settings,
     UserPlus,
@@ -130,6 +132,12 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
             label: 'Asisten AI',
             icon: <Bot className="h-4 w-4 shrink-0" />,
         },
+        {
+            href: '/admin/support',
+            label: 'Tiket & Feedback',
+            icon: <LifeBuoy className="h-4 w-4 shrink-0" />,
+            badge: adminCounts?.openSupportTickets ?? 0,
+        },
     ];
 
     const teacherItems: NavItem[] = [
@@ -150,6 +158,11 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
     ];
 
     const settingsItems: NavItem[] = [
+        {
+            href: '/support',
+            label: 'Bantuan & Feedback',
+            icon: <MessageSquarePlus className="h-4 w-4 shrink-0" />,
+        },
         {
             href: '/guide',
             label: 'Buku Pedoman',

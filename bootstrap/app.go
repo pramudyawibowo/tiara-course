@@ -161,9 +161,17 @@ func share(r *web.Request) (inertia.Props, error) {
 			return nil, err
 		}
 
+		openSupportTickets, err := model.Query[models.SupportTicket]().
+			WhereIn("status", []string{models.TicketStatusOpen, models.TicketStatusInProgress}).
+			Count(r)
+		if err != nil {
+			return nil, err
+		}
+
 		props["adminCounts"] = map[string]int{
 			"pendingRegistrations": pendingRegs,
 			"pendingInvoices":      pendingInvs,
+			"openSupportTickets":   openSupportTickets,
 		}
 	}
 

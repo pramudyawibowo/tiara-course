@@ -22,6 +22,8 @@ import (
 	adminpaymentmethods "app/handlers/admin/paymentmethods"
 	adminprograms "app/handlers/admin/programs"
 	adminregistrations "app/handlers/admin/registrations"
+	adminsupport "app/handlers/admin/support"
+	adminsupportreplies "app/handlers/admin/supportreplies"
 	admintestimonials "app/handlers/admin/testimonials"
 	adminusers "app/handlers/admin/users"
 	adminwhatsapp "app/handlers/admin/whatsapp"
@@ -35,6 +37,9 @@ import (
 	"app/handlers/registrations"
 	"app/handlers/seo"
 	"app/handlers/sessions"
+	"app/handlers/support"
+	"app/handlers/supportclosures"
+	"app/handlers/supportreplies"
 	teacherclasses "app/handlers/teacher/classes"
 	teacherdashboard "app/handlers/teacher/dashboard"
 	teacherfinalgrades "app/handlers/teacher/finalgrades"
@@ -101,6 +106,14 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 		route.Get("/invoices/{invoice}", invoices.Show).WithHead(head.Head{Title: "Kuitansi Pembayaran"}).Name("invoices.show")
 		route.Post("/invoices/{invoice}/proof", invoices.UploadProof).Name("invoices.proof")
+
+		route.Prefix("/support").Name("support.").Group(func(route *routing.Router) {
+			route.Get("/", support.Index).WithHead(head.Head{Title: "Bantuan & Feedback"}).Name("index")
+			route.Post("/", support.Store).Name("store")
+			route.Get("/{ticket}", support.Show).WithHead(head.Head{Title: "Detail Tiket"}).Name("show")
+			route.Post("/{ticket}/replies", supportreplies.Store).Name("replies.store")
+			route.Post("/{ticket}/close", supportclosures.Store).Name("close")
+		})
 
 		route.Prefix("/teacher").Name("teacher.").Middleware(middleware.RequireTeacher{}).Group(func(route *routing.Router) {
 			route.Get("/", teacherdashboard.Show).WithHead(head.Head{Title: "Dashboard Guru"}).Name("dashboard")
@@ -170,6 +183,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/ai/chat", adminaichat.Store).
 				Middleware(laravelmw.ThrottlePerMinute(30).WithBucket("admin-ai-chat")).
 				Name("ai.chat")
+
+			route.Get("/support", adminsupport.Index).WithHead(head.Head{Title: "Tiket Support & Feedback"}).Name("support.index")
+			route.Get("/support/{ticket}", adminsupport.Show).WithHead(head.Head{Title: "Detail Tiket Support"}).Name("support.show")
+			route.Put("/support/{ticket}", adminsupport.Update).Name("support.update")
+			route.Post("/support/{ticket}/replies", adminsupportreplies.Store).Name("support.replies.store")
 
 			route.Resource("testimonials", routing.Resource{
 				Store:   admintestimonials.Store,

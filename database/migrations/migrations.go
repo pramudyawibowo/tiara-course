@@ -16,4 +16,5 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000010_add_grading_columns", Run: addGradingColumns},
 	{Name: "0001_01_01_000011_add_whatsapp_support", Run: addWhatsAppSupport},
 	{Name: "0001_01_01_000012_create_ai_chat_logs_table", Run: createAiChatLogsTable},
+	{Name: "0001_01_01_000013_create_support_tickets_table", Run: createSupportTicketsTable},
 }

@@ -33,22 +33,13 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	totalTestimonials, err := model.Query[models.Testimonial]().Count(r)
+	testimonials, err := model.Query[models.Testimonial]().
+		WhereEq("is_active", true).
+		OrderBy("sort_order").
+		OrderBy("id").
+		Get(r)
 	if err != nil {
 		return web.Fail(err)
-	}
-	var testimonials []models.Testimonial
-	if totalTestimonials == 0 {
-		testimonials = models.DefaultTestimonials()
-	} else {
-		testimonials, err = model.Query[models.Testimonial]().
-			WhereEq("is_active", true).
-			OrderBy("sort_order").
-			OrderBy("id").
-			Get(r)
-		if err != nil {
-			return web.Fail(err)
-		}
 	}
 
 	totalFAQs, err := model.Query[models.FAQ]().Count(r)

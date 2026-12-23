@@ -626,23 +626,13 @@ func (s *Server) toolListPaymentMethods(ctx context.Context, _ jsontext.Value) (
 }
 
 func (s *Server) toolListTestimonials(ctx context.Context, _ jsontext.Value) (any, error) {
-	total, err := model.Query[models.Testimonial]().Count(ctx)
+	testimonials, err := model.Query[models.Testimonial]().
+		WhereEq("is_active", true).
+		OrderBy("sort_order").
+		OrderBy("id").
+		Get(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("gagal memuat testimoni")
-	}
-
-	var testimonials []models.Testimonial
-	if total == 0 {
-		testimonials = models.DefaultTestimonials()
-	} else {
-		testimonials, err = model.Query[models.Testimonial]().
-			WhereEq("is_active", true).
-			OrderBy("sort_order").
-			OrderBy("id").
-			Get(ctx)
-		if err != nil {
-			return nil, fmt.Errorf("gagal memuat testimoni")
-		}
 	}
 
 	type testimonialItem struct {
